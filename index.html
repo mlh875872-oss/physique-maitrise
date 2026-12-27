@@ -1204,6 +1204,23 @@ function simMode(stageEl, ctrlsEl, o){
     destroy: function(){ pane.remove(); bar.remove(); }
   };
 }
+
+
+/* --- صور الصور الذهنية: ربط كل صورة ذهنية بصورتها --- */
+(function(){
+  try{
+    if(typeof COURSE === 'undefined') return;
+    const list = [];
+    COURSE.forEach(function(ch){ (ch.defs||[]).forEach(function(d){ if(d.hook) list.push(d.hook); }); });
+    const map = {};
+    list.forEach(function(h,i){ map[h] = 'images/hook-' + (i<10 ? '0'+i : ''+i) + '.jpg'; });
+    window.HOOK_IMG = map;
+    const st = document.createElement('style');
+    st.textContent = '.hook-img{display:block;width:100%;max-width:520px;border-radius:14px;margin:10px 0 6px;'
+      + 'box-shadow:0 6px 18px rgba(15,23,42,.18);background:#e2e8f0}';
+    document.head.appendChild(st);
+  }catch(e){}
+})();
 /* ============================================================
    1) الظل — الضوء يسير في خطوط مستقيمة (مشهد ثلاثي الأبعاد)
    ============================================================ */
@@ -2865,7 +2882,8 @@ function renderChapter(i){
       const alt = {'ماذا يعني هذا عمليًّا؟':'الظل','لماذا؟':'مكان الصورة','التحولات من الدفتر':'التحولات','مصطلحات':'العمود المقام'};
       const name = m ? m[1] : (alt[d.h] || d.h);
       const box = el('div','hook');
-      box.innerHTML = '<b>'+name+'</b><p>'+numWrap(d.hook)+'</p>';
+      const hs = (window.HOOK_IMG||{})[d.hook];
+      box.innerHTML = '<b>'+name+'</b>'+(hs?'<img class="hook-img" loading="lazy" src="'+hs+'" alt="">':'')+'<p>'+numWrap(d.hook)+'</p>';
       card.appendChild(box);
     });
   }
