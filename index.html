@@ -708,6 +708,179 @@ function bg(ctx,W,H,c1,c2){
   };
 })();
 /* ============================================================
+   محاكاة PhET الجاهزة (رخصة CC BY 4.0) — تُعرض بجانب شرح خطوة بخطوة
+   ============================================================ */
+const PHET_INFO = {
+  'geometric-optics': [
+    'الشعاع الموازي للمحور يخرج من العدسة ماراً بالبؤرة F.',
+    'الشعاع المارّ بمركز العدسة يعبر دون أن ينحرف.',
+    'حيث تتقاطع الأشعة تتكوّن الصورة: هنا صورة حقيقية مقلوبة.',
+    'F هي البؤرة، والبعد بينها وبين العدسة هو البعد البؤري f.',
+    'كلما اقترب الجسم من البؤرة، ابتعدت الصورة وكبرت (1/f = 1/d + 1/d′).',
+    'في المرآة: الشعاع الساقط والمنعكس متساويان في الزاوية (i = r).'
+  ],
+  'bending-light': [
+    'الضوء ينحرف عند انتقاله من وسط إلى وسط آخر: هذا هو الانكسار.',
+    'من وسط أقل كثافة إلى أكثر كثافة: الشعاع يقترب من العمود المقام.',
+    'من الأكثر كثافة إلى الأقل: يبتعد عن العمود المقام.',
+    'فوق الزاوية الحرجة يرتد الضوء كاملاً داخل الوسط: انعكاس كلي.',
+    'المنشور يفرّق الألوان لأن لكل لون معامل انكسار مختلفاً (تشتّت).'
+  ],
+  'forces-and-motion-basics': [
+    'القوة المحصلة تُحدث تسارعاً: a = F / m، والاتجاه هو اتجاه القوة.',
+    'الوزن قوة: P = m × g (g ≈ 9,8 N/kg على الأرض).',
+    'الاحتكاك يعارض الحركة، فينقص من القوة المحصلة.',
+    'بدون قوة محصلة، الجسم يحافظ على حالته (سكون أو حركة منتظمة).'
+  ],
+  'build-an-atom': [
+    'في النواة: بروتونات موجبة (+) ونيوترونات متعادلة.',
+    'الإلكترونات سالبة تدور حول النواة في مدارات (طبقات).',
+    'عدد البروتونات = العدد الذري، وهو الذي يحدّد العنصر.',
+    'إضافة نيوترونات تغيّر الكتلة فقط: نظير جديد للعنصر نفسه.',
+    'الذرة متعادلة كهربائياً عندما يتساوى عدد الإلكترونات مع البروتونات.'
+  ]
+};
+const PHET_DIAGRAM = {
+  'geometric-optics': ''
+    + '<svg viewBox="0 0 600 240" width="100%" height="auto" style="max-width:560px;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">'
+    + '<line x1="20" y1="120" x2="580" y2="120" stroke="#64748b" stroke-width="1.5" stroke-dasharray="7 6"/>'
+    + '<ellipse cx="300" cy="120" rx="14" ry="78" fill="rgba(147,197,253,.30)" stroke="#93c5fd" stroke-width="2.5"/>'
+    + '<circle cx="190" cy="120" r="4.5" fill="#fbbf24"/><circle cx="410" cy="120" r="4.5" fill="#fbbf24"/>'
+    + '<line x1="80" y1="120" x2="80" y2="64" stroke="#f87171" stroke-width="4"/>'
+    + '<polygon points="80,56 73,70 87,70" fill="#f87171"/>'
+    + '<line x1="520" y1="120" x2="520" y2="176" stroke="#34d399" stroke-width="4"/>'
+    + '<polygon points="520,184 513,170 527,170" fill="#34d399"/>'
+    + '<polyline points="80,64 300,64 520,176" fill="none" stroke="#fbbf24" stroke-width="2"/>'
+    + '<line x1="80" y1="64" x2="520" y2="176" stroke="#a78bfa" stroke-width="2" stroke-dasharray="7 5"/>'
+    + '<line x1="300" y1="130" x2="410" y2="130" stroke="#cbd5e1" stroke-width="1.2"/>'
+    + '<text x="355" y="126" fill="#cbd5e1" font-size="13" text-anchor="middle">f</text>'
+    + '<text x="300" y="34" fill="#93c5fd" font-size="16" font-weight="700" text-anchor="middle">العدسة</text>'
+    + '<text x="190" y="144" fill="#fbbf24" font-size="17" font-weight="800" text-anchor="middle">F</text>'
+    + '<text x="410" y="144" fill="#fbbf24" font-size="17" font-weight="800" text-anchor="middle">F′</text>'
+    + '<text x="80" y="46" fill="#f87171" font-size="15" font-weight="700" text-anchor="middle">الجسم</text>'
+    + '<text x="520" y="204" fill="#34d399" font-size="15" font-weight="700" text-anchor="middle">الصورة مقلوبة</text>'
+    + '<text x="150" y="98" fill="#fbbf24" font-size="13" text-anchor="middle">موازٍ للمحور</text>'
+    + '<text x="360" y="112" fill="#a78bfa" font-size="13" text-anchor="middle">عبر المركز</text>'
+    + '<text x="300" y="232" fill="#cbd5e1" font-size="14" text-anchor="middle">الأشعة تتقاطع في نقطة واحدة ← صورة حقيقية مقلوبة</text>'
+    + '</svg>',
+  'bending-light': ''
+    + '<svg viewBox="0 0 600 240" width="100%" height="auto" style="max-width:560px;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">'
+    + '<rect x="20" y="120" width="560" height="110" fill="rgba(56,189,248,.16)"/>'
+    + '<line x1="20" y1="120" x2="580" y2="120" stroke="#38bdf8" stroke-width="2.5"/>'
+    + '<line x1="300" y1="28" x2="300" y2="226" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="7 6"/>'
+    + '<line x1="176" y1="42" x2="300" y2="120" stroke="#f87171" stroke-width="3"/>'
+    + '<polygon points="176,42 182,54 168,52" fill="#f87171"/>'
+    + '<line x1="300" y1="120" x2="362" y2="222" stroke="#f87171" stroke-width="3"/>'
+    + '<polygon points="362,222 352,216 364,211" fill="#f87171"/>'
+    + '<path d="M300 88 A32 32 0 0 0 278 96" fill="none" stroke="#fbbf24" stroke-width="2"/>'
+    + '<path d="M300 152 A32 32 0 0 1 316 145" fill="none" stroke="#fbbf24" stroke-width="2"/>'
+    + '<text x="270" y="84" fill="#fbbf24" font-size="16" font-weight="800" text-anchor="end">i</text>'
+    + '<text x="322" y="170" fill="#fbbf24" font-size="16" font-weight="800" text-anchor="start">r</text>'
+    + '<text x="300" y="22" fill="#94a3b8" font-size="14" text-anchor="middle">العمود المقام</text>'
+    + '<text x="140" y="36" fill="#f87171" font-size="15" font-weight="700" text-anchor="middle">الشعاع الساقط</text>'
+    + '<text x="404" y="206" fill="#f87171" font-size="15" font-weight="700" text-anchor="start">الشعاع المنكسر</text>'
+    + '<text x="70" y="104" fill="#e2e8f0" font-size="14" font-weight="700">وسط ١: هواء</text>'
+    + '<text x="70" y="164" fill="#bae6fd" font-size="14" font-weight="700">وسط ٢: ماء أو زجاج</text>'
+    + '<text x="300" y="232" fill="#cbd5e1" font-size="14" text-anchor="middle">r أصغر من i: الشعاع يقترب من العمود المقام</text>'
+    + '</svg>'
+};
+const PHET_BASE = 'https://phet.colorado.edu/sims/html/';
+const PHET_SIMS = {
+  'bending-light': { ar: 'إنحناء مسار الضوء', page: 'bending-light' },
+  'geometric-optics': { ar: 'هندسة البصريات', page: 'geometric-optics' },
+  'forces-and-motion-basics': { ar: 'القوى والحركة', page: 'forces-and-motion-basics' },
+  'build-an-atom': { ar: 'بناء الذرة', page: 'build-an-atom' }
+};
+
+/* ---------- لوحة محاكاة PhET (تُبنى عند أول فتح) ---------- */
+function phetStyle(){
+  if(document.getElementById('phetCss')) return;
+  const st = document.createElement('style'); st.id = 'phetCss';
+  st.textContent = ''
+   + '.phetPane{display:none;flex-direction:column;background:#0b1220}'
+   + '.phetPane.show{display:flex}'
+   + '.phetPane .phetBody{position:relative;background:#fff;height:clamp(300px,60vh,540px)}'
+   + '@media (max-width:640px){.phetPane .phetBody{height:auto;aspect-ratio:4/3}}'
+   + '.phetPane iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}'
+   + '.phetCredit{flex:0 0 auto;font-size:11px;line-height:1.45;color:#334155;background:#eef2fb;padding:5px 8px;'
+   + 'text-align:center;direction:rtl}'
+   + '.phetCredit a{color:#1d4ed8;font-weight:700}'
+   + '.phetFallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;'
+   + 'padding:24px;color:#dbeafe;font-size:16px;line-height:1.7;background:#0b1220}'
+   + '.phetExplainBtn{background:#1d4ed8;color:#fff;border:0;border-radius:8px;padding:4px 10px;font-size:12px;'
+   + 'font-weight:800;cursor:pointer;font-family:inherit;margin-inline-start:8px}'
+   + '.phetExplain{position:absolute;inset:0;display:none;flex-direction:column;gap:8px;overflow:auto;'
+   + 'background:rgba(8,13,23,.96);color:#e8f0ff;padding:14px 16px;text-align:start}'
+   + '.phetExplain.show{display:flex}'
+   + '.phetExplain h4{margin:0;font-size:16px;color:#93c5fd}'
+   + '.phetExpHead{position:sticky;top:-14px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;'
+   + 'background:rgba(8,13,23,.98);padding:10px 0 6px;margin-top:-10px}'
+   + '.phetExplain ul{margin:0;padding-inline-start:18px;display:grid;gap:7px}'
+   + '.phetDiagram{background:#0d1421;border:1px solid rgba(255,255,255,.10);border-radius:10px;padding:6px}'
+   + '.phetExplain li{font-size:15px;line-height:1.6}'
+   + '.phetExplain .close{align-self:flex-start;margin-top:6px;background:rgba(255,255,255,.12);color:#dbeafe;'
+   + 'border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:6px 12px;font-family:inherit;font-weight:700;cursor:pointer}';
+  document.head.appendChild(st);
+}
+
+window.buildPhetPane = function(host, key){
+  const sim = PHET_SIMS[key];
+  if(!sim) return null;
+  phetStyle();
+  const pane = document.createElement('div'); pane.className = 'phetPane';
+  const body = document.createElement('div'); body.className = 'phetBody';
+  const frame = document.createElement('iframe');
+  frame.setAttribute('allowfullscreen','');
+  frame.setAttribute('title','محاكاة تفاعلية: ' + sim.ar);
+  frame.src = PHET_BASE + sim.page + '/latest/' + sim.page + '_ar.html';
+  body.appendChild(frame);
+  pane.appendChild(body);
+
+  const credit = document.createElement('div'); credit.className = 'phetCredit';
+  credit.innerHTML = '<b>PhET</b> — جامعة كولورادو بولدر · CC BY 4.0 · '
+    + '<a href="https://phet.colorado.edu/ar/simulations/' + sim.page + '" target="_blank" rel="noopener">صفحة كاملة</a>';
+  const info = PHET_INFO[key];
+  if(info && info.length){
+    const eb = document.createElement('button'); eb.className = 'phetExplainBtn'; eb.textContent = 'شرح: لماذا؟';
+    credit.appendChild(eb);
+    const panel = document.createElement('div'); panel.className = 'phetExplain';
+    const h = document.createElement('h4'); h.textContent = 'لماذا يحدث هذا؟';
+    const ul = document.createElement('ul');
+    info.forEach(function(t){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+    const cl = document.createElement('button'); cl.className = 'close'; cl.textContent = 'إغلاق ✕';
+    const hdr = document.createElement('div'); hdr.className = 'phetExpHead';
+    hdr.append(h, cl);
+    panel.appendChild(hdr);
+    const dg = PHET_DIAGRAM[key];
+    if(dg){ const dw = document.createElement('div'); dw.className = 'phetDiagram'; dw.innerHTML = dg; panel.appendChild(dw); }
+    panel.appendChild(ul);
+    const cl2 = document.createElement('button'); cl2.className = 'close'; cl2.textContent = 'فهمت، أغلق الشرح';
+    panel.appendChild(cl2);
+    body.appendChild(panel);
+    eb.addEventListener('click', function(){ panel.classList.toggle('show'); });
+    cl.addEventListener('click', function(){ panel.classList.remove('show'); });
+    cl2.addEventListener('click', function(){ panel.classList.remove('show'); });
+  }
+  pane.appendChild(credit);
+
+  let loaded = false;
+  frame.addEventListener('load', function(){ loaded = true; });
+  setTimeout(function(){
+    if(loaded) return;
+    const fb = document.createElement('div'); fb.className = 'phetFallback';
+    fb.innerHTML = 'تعذّر تحميل محاكاة PhET (لا يوجد اتصال؟).<br>ارجع إلى «خطوة بخطوة» في الأعلى.';
+    body.appendChild(fb);
+  }, 9000);
+
+  host.appendChild(pane);
+  return {
+    el: pane,
+    show: function(){ pane.classList.add('show'); },
+    hide: function(){ pane.classList.remove('show'); },
+    destroy: function(){ pane.remove(); }
+  };
+};
+/* ============================================================
    المحاكاة: الرسوم المتحركة خطوة بخطوة (من ملف Claude)
    كل فصل يعرض مشاهده؛ لا مشاهد ثلاثية الأبعاد ولا PhET.
    ============================================================ */
@@ -897,6 +1070,9 @@ function cstepStyle(){
   if(document.getElementById('cstepCss')) return;
   const st=document.createElement('style'); st.id='cstepCss';
   st.textContent = ''
+   + '.simswitch{display:flex;gap:8px;padding:10px 12px 0}'
+   + '.simswitch button{flex:1 1 0;min-width:0;background:rgba(255,255,255,.06);color:#c7d6ef;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:9px 6px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+   + '.simswitch button.on{background:#2563eb;border-color:#2563eb;color:#fff}'
    + '.cstep{display:flex;flex-direction:column;gap:10px;padding:12px}'
    + '.cstep [hidden]{display:none!important}'
    + '.cstep-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}'
@@ -927,9 +1103,17 @@ function cstepStyle(){
   document.head.appendChild(st);
 }
 
-function mountStep(host, ids){
+function mountStep(host, ids, phetKey){
   cstepStyle();
-  const inst = { ids:ids, ci:0, dead:false, last:0, raf:0 };
+  const inst = { ids:ids, ci:0, dead:false, last:0, raf:0, paused:false };
+  let bar = null, bStep = null, bPhet = null, pane = null, mode = 'step';
+  if(phetKey){
+    bar = el('div','simswitch');
+    bStep = el('button','on','خطوة بخطوة');
+    bPhet = el('button',null,'محاكاة PhET');
+    bar.append(bStep, bPhet);
+    host.appendChild(bar);
+  }
   const wrap = el('div','cstep');
   let chipsRow = null;
   if(ids.length > 1){
@@ -964,6 +1148,21 @@ function mountStep(host, ids){
 
   g = cv.getContext('2d');
   inst.cv = cv;
+
+  function setMode(m){
+    mode = m;
+    if(bar){ bStep.classList.toggle('on', m==='step'); bPhet.classList.toggle('on', m==='phet'); }
+    wrap.hidden = (m === 'phet');
+    if(m === 'phet'){
+      if(!pane && window.buildPhetPane){ pane = window.buildPhetPane(host, phetKey); }
+      if(pane){ pane.show(); } else { wrap.hidden = false; mode = 'step'; if(bar){ bStep.classList.add('on'); bPhet.classList.remove('on'); } return; }
+      inst.paused = true;
+    } else {
+      if(pane) pane.hide();
+      inst.paused = false;
+    }
+  }
+  if(bar){ bStep.addEventListener('click', function(){ setMode('step'); }); bPhet.addEventListener('click', function(){ setMode('phet'); }); }
 
   function cur(){ return SCENES[inst.ids[inst.ci]]; }
 
@@ -1051,6 +1250,7 @@ function mountStep(host, ids){
 
   function draw(now){
     if(inst.dead) return;
+    if(inst.paused){ inst.raf = requestAnimationFrame(draw); return; }
     const s0 = cur();
     const dt = Math.min(.05, (now - inst.last)/1000 || 0); inst.last = now;
     if(!calm) t += dt;
@@ -1081,6 +1281,8 @@ function mountStep(host, ids){
     destroy: function(){
       inst.dead = true;
       if(inst.raf) cancelAnimationFrame(inst.raf);
+      if(pane && pane.destroy) pane.destroy();
+      if(bar) bar.remove();
       wrap.remove();
       if(live === inst) live = null;
     }
@@ -1088,20 +1290,20 @@ function mountStep(host, ids){
 }
 
 /* ربط كل فصل بمشاهده */
-function bindStep(ids){
+function bindStep(ids, phetKey){
   return function(stage, ctrls){
     if(ctrls){ ctrls.innerHTML = ''; ctrls.style.display = 'none'; }
-    return mountStep(stage, ids);
+    return mountStep(stage, ids, phetKey || null);
   };
 }
-SIM.shadow     = bindStep([0]);
-SIM.mirror     = bindStep([1]);
-SIM.refraction = bindStep([2,3]);
-SIM.prism      = bindStep([4]);
-SIM.lens       = bindStep([5,6]);
-SIM.eye        = bindStep([7]);
-SIM.force      = bindStep([8,9]);
-SIM.atom       = bindStep([10]);
+SIM.shadow     = bindStep([0], null);
+SIM.mirror     = bindStep([1], 'geometric-optics');
+SIM.refraction = bindStep([2,3], 'bending-light');
+SIM.prism      = bindStep([4], 'bending-light');
+SIM.lens       = bindStep([5,6], 'geometric-optics');
+SIM.eye        = bindStep([7], null);
+SIM.force      = bindStep([8,9], 'forces-and-motion-basics');
+SIM.atom       = bindStep([10], 'build-an-atom');
 /* ============================================================
    محرّك التطبيق: الفصول، المحاكاة، أسئلة الإتقان، الحفظ
    ============================================================ */
