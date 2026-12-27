@@ -1160,36 +1160,6 @@ SIM.shadow = function(stage, ctrls){
 /* ============================================================
    2) المرآة — قانون الانعكاس (ليزر حقيقي + انعكاس حقيقي)
    ============================================================ */
-function makeCamel(color){
-  const g = new THREE.Group();
-  const hide = new THREE.MeshStandardMaterial({ color: color || 0xb98b57, roughness: 0.85, metalness: 0.02 });
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.30, 0.66, 6, 16), hide);
-  body.rotation.z = Math.PI/2; body.position.set(0, 1.05, 0); body.castShadow = true; g.add(body);
-  const hump = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), hide);
-  hump.position.set(-0.06, 1.28, 0); hump.scale.set(1, 0.9, 0.9); hump.castShadow = true; g.add(hump);
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.13, 0.9, 12), hide);
-  neck.position.set(0.50, 1.34, 0); neck.rotation.z = -0.5; neck.castShadow = true; g.add(neck);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.19, 0.19), hide);
-  head.position.set(0.84, 1.66, 0); head.rotation.z = 0.18; head.castShadow = true; g.add(head);
-  const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.13, 0.15), hide);
-  muzzle.position.set(1.02, 1.60, 0); g.add(muzzle);
-  [-1,1].forEach(function(k){
-    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.12, 8), hide);
-    ear.position.set(0.78, 1.78, k*0.07); ear.rotation.z = 0.3; g.add(ear);
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), new THREE.MeshStandardMaterial({ color: 0x101010, roughness: 0.2 }));
-    eye.position.set(0.90, 1.70, k*0.08); g.add(eye);
-  });
-  [[-0.38,0.20],[0.34,0.20],[-0.38,-0.20],[0.34,-0.20]].forEach(function(p){
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.055, 0.95, 10), hide);
-    leg.position.set(p[0], 0.47, p[1]); leg.castShadow = true; g.add(leg);
-    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.07, 12), hide);
-    foot.position.set(p[0], 0.035, p[1]); g.add(foot);
-  });
-  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.012, 0.42, 8), hide);
-  tail.position.set(-0.62, 1.0, 0); tail.rotation.z = 0.5; g.add(tail);
-  return g;
-}
-
 SIM.mirror = function(stage, ctrls){
   const s = { i: 45, on: true };
   const mirrorX = 2.4, hitY = 1.65, hitZ = 0.55;
@@ -1240,13 +1210,21 @@ SIM.mirror = function(stage, ctrls){
     new THREE.MeshStandardMaterial({ color: 0x3b4658, roughness: 0.6, metalness: 0.4 }));
   mStand.position.set(mirrorX + 0.1, 0.05, 0.2); S.add(mStand);
 
-  // ناقة أمام المرآة (تُرى في الانعكاس)
-  const camel = makeCamel(0xb98b57);
-  camel.position.set(-0.5, 0, -1.55);
-  camel.rotation.y = 0.55;
-  S.add(camel);
-  const camelLab = label3D('جسم أمام المرآة', { size: 0.30, color: '#ffe4b5', bg: 'rgba(6,10,18,.5)' });
-  camelLab.position.set(-0.5, 2.2, -1.55); S.add(camelLab);
+  // جسم أمام المرآة: لوح ملوّن على حامل (أداة مخبرية)
+  const objGroup = new THREE.Group(); S.add(objGroup);
+  const objBoard = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.85, 0.64),
+    new THREE.MeshStandardMaterial({ color: 0x3fa9f5, emissive: 0x1b5fa8, emissiveIntensity: 0.55, roughness: 0.4, metalness: 0.15 }));
+  objBoard.position.set(0, 1.22, 0); objBoard.castShadow = true; objGroup.add(objBoard);
+  const objRod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 10),
+    new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.4, metalness: 0.7 }));
+  objRod.position.set(0, 0.45, 0); objRod.castShadow = true; objGroup.add(objRod);
+  const objBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.06, 20),
+    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.6 }));
+  objBase.position.set(0, 0.03, 0); objGroup.add(objBase);
+  objGroup.position.set(-0.55, 0, -1.75);
+  objGroup.rotation.y = 0.40;
+  const objLab = label3D('جسم أمام المرآة', { size: 0.30, color: '#bfe0ff', bg: 'rgba(6,10,18,.5)' });
+  objLab.position.set(-0.55, 2.45, -1.75); S.add(objLab);
 
   // الليزر + الأشعة
   const laserGroup = new THREE.Group(); S.add(laserGroup);
