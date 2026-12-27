@@ -1193,8 +1193,13 @@ window.buildPhetPane = function(host, key){
   const frame = document.createElement('iframe');
   frame.setAttribute('allowfullscreen','');
   frame.setAttribute('title','محاكاة تفاعلية: ' + sim.ar);
-  frame.src = PHET_BASE + sim.page + '/latest/' + sim.page + '_ar.html';
   body.appendChild(frame);
+  let started = false;
+  function start(){
+    if(started) return;
+    started = true;
+    frame.src = PHET_BASE + sim.page + '/latest/' + sim.page + '_ar.html';
+  }
   pane.appendChild(body);
 
   const credit = document.createElement('div'); credit.className = 'phetCredit';
@@ -1227,7 +1232,7 @@ window.buildPhetPane = function(host, key){
   let loaded = false;
   frame.addEventListener('load', function(){ loaded = true; });
   setTimeout(function(){
-    if(loaded) return;
+    if(!started || loaded) return;
     const fb = document.createElement('div'); fb.className = 'phetFallback';
     fb.innerHTML = 'تعذّر تحميل محاكاة PhET (لا يوجد اتصال؟).<br>ارجع إلى «خطوة بخطوة» في الأعلى.';
     body.appendChild(fb);
@@ -1236,7 +1241,7 @@ window.buildPhetPane = function(host, key){
   host.appendChild(pane);
   return {
     el: pane,
-    show: function(){ pane.classList.add('show'); },
+    show: function(){ pane.classList.add('show'); start(); },
     hide: function(){ pane.classList.remove('show'); },
     destroy: function(){ pane.remove(); }
   };
