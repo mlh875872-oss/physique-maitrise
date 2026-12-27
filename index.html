@@ -76,6 +76,9 @@ button:disabled{cursor:default;opacity:.55}
 .chip.on .n{background:rgba(255,255,255,.18);color:#fff}
 .chip.done{border-color:#bfe6cf;background:#f2fbf5;color:#0b6b3a}
 .chip.done .n{background:#0f9d58;color:#fff}
+.chip.lock{opacity:.5;border-style:dashed;cursor:not-allowed}
+.gate-note{display:none;background:#fff4e5;border:2px solid #f0b429;color:#7a4b00;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:700;line-height:1.6;margin-bottom:16px}
+.gate-note.show{display:block}
 
 /* ---------- cards ---------- */
 main{padding-top:22px;padding-bottom:40px}
@@ -301,7 +304,7 @@ const COURSE = [
   title:'الضوء وطبيعته',
   sub:'علم الضوء • الطاقة الضوئية • لماذا نرى الظل',
   defs:[
-    {h:'التعريف من الدفتر', t:'<b>علم الضوء:</b> علم يختص بدراسة المادة من حيث <span class="kw">الطاقة</span> و<span class="kw">الحركة</span> و<span class="kw">القياس</span>.', hook:'تخيّل أنك تدخل سوق نواكشوط ليلًا والكهرباء مقطوعة، ثم يضيء فانوس واحد: ترى الباعة يزنون التمر بالميزان، والحمير تتحرك، وكل شيء يُقاس. علم الضوء هو ذلك السوق نفسه، لكن البائع والميزان والحركة كلهم من نور: النور يوزن ويتحرك ويقاس.'},
+    {h:'التعريف من الدفتر', t:'<b>علم الضوء (البصريات):</b> فرع من الفيزياء يختص بدراسة <span class="kw">الضوء</span> و<span class="kw">خصائصه</span> و<span class="kw">ظواهره</span>: انتشاره في خطوط مستقيمة، انعكاسه، انكساره، وتَحلُّله.', hook:'تخيّل أنك تدخل سوق نواكشوط ليلًا والكهرباء مقطوعة، ثم يضيء فانوس واحد: ترى الباعة يزنون التمر بالميزان، والحمير تتحرك، وكل شيء يُقاس. علم الضوء هو ذلك السوق نفسه، لكن البائع والميزان والحركة كلهم من نور: النور يوزن ويتحرك ويقاس.'},
     {h:'التعريف من الدفتر', t:'<b>الطاقة الضوئية:</b> <span class="kw">فوتونات</span> تسير في <span class="kw">خطوط مستقيمة</span>.', hook:'تخيّل جدتك ترمي حبات أتاي واحدة واحدة من فانوس الخيمة إلى الجدار، كل حبة تصفرّ كرصاصة وتشق خطًّا مستقيمًا لا يميل ولو هبّت ريح الشمال. كل حبة = فوتون، وملايينها معًا = شعاع الضوء. لو مالت حبة واحدة لفقد الفانوس نوره.'},
     {h:'ماذا يعني هذا عمليًّا؟', t:'لأن الضوء يسير في خطوط مستقيمة، فإن أي جسم معتم يوقف جزءًا من الأشعة ويُرسم خلفه <span class="kw b">ظلّ</span> حادّ الحواف. وكلما اقترب الجسم من المصباح كبر ظلّه.', hook:'تخيّل ناقة واقفة بين شمس الظهيرة وخيمة بيضاء: على الخيمة يظهر جمل أسود بحواف حادة كالموس، ويتبع الناقة خطوة بخطوة. قرّب الناقة من الشمس فصار ظلها عملاقًا حتى خرج عن الخيمة. لو كان النور ينحني، لكانت الحواف مائعة كالطحين.'}
   ],
@@ -310,7 +313,7 @@ const COURSE = [
   qs:[
     {type:'trous', q:'الطاقة الضوئية تنتقل على شكل .... تسير في خطوط مستقيمة.', a:'فوتونات', why:'الفوتون هو «حبيبة» الضوء، وهو يسير في خط مستقيم ما دام الوسط واحدًا.'},
     {type:'qcm', q:'لماذا يكون ظل الجسم حادّ الحواف على الحاجز؟', choices:['لأن الضوء يسير في خطوط مستقيمة','لأن الضوء ينعكس على الحاجز','لأن الضوء يتحلل إلى ألوان','لأن الضوء يمتصّه الجسم'], a:0, why:'الحواف الحادة للظل دليل مباشر على أن الضوء ينتقل في خطوط مستقيمة، لا ينحني حول الجسم.'},
-    {type:'qcm', q:'علم الضوء يختص بدراسة المادة من حيث:', choices:['الطاقة والحركة والقياس','الكتلة والحجم فقط','اللون والشكل فقط','السعر والوزن'], a:0, why:'هذا هو التعريف المكتوب في دفترك حرفيًّا: الطاقة والحركة والقياس.'},
+    {type:'qcm', q:'علم الضوء يختص بدراسة:', choices:['الضوء وخصائصه وظواهره','الطاقة والحركة والقياس','الكتلة والحجم فقط','السعر والوزن'], a:0, why:'علم الضوء (البصريات) يدرس الضوء نفسه: انتشاره المستقيم، انعكاسه، انكساره وتحلله. أما الطاقة والحركة والقياس فهي تعريف الفيزياء كلها.'},
     {type:'qcm', q:'إذا قرّبنا الجسم من المصباح (والحاجز ثابت)، فإن الظل:', choices:['يكبر','يصغر','لا يتغيّر','يختفي'], a:0, why:'الأشعة تخرج من المصباح مائلة، فكلما اقترب الجسم من المصباح اتسع مخروط الظل على الحاجز.'}
   ]
 },
@@ -359,14 +362,14 @@ const COURSE = [
   sub:'المنشور • ألوان الطيف المرئي',
   defs:[
     {h:'التعريف من الدفتر', t:'<b>تحلل الضوء:</b> تفريق الضوء الأبيض إلى <span class="kw">ألوان الطيف المرئي</span> عند مروره في منشور.', hook:'تخيّل سبعة عدّائين يجرون متلاصقين على الأسفلت ثم يدخلون رملًا ناعمًا: لكل واحد حذاء مختلف الثقل، فيتفرّقون على خطوط مختلفة. الأبيض فريق من سبعة ألوان، والمنشور هو الرمل الذي فرّقهم.'},
-    {h:'ألوان الطيف', t:'الأحمر، البرتقالي، الأصفر، الأخضر، الأزرق، البنفسجي.', hook:'تخيّل أول مطر فوق كثبان نواكشوط، ثم قوس قزح يظهر كأن منشورًا عملاقًا وُضع في السماء. رتّب الألوان كما تراها: أحمر، برتقالي، أصفر، أخضر، أزرق، نيلي، بنفسجي، من الأحمر إلى البنفسجي كما تبتلع الشمس الكثبان.'},
+    {h:'ألوان الطيف', t:'سبعة ألوان: الأحمر، البرتقالي، الأصفر، الأخضر، الأزرق، النيلي، البنفسجي.', hook:'تخيّل أول مطر فوق كثبان نواكشوط، ثم قوس قزح يظهر كأن منشورًا عملاقًا وُضع في السماء. رتّب الألوان كما تراها: أحمر، برتقالي، أصفر، أخضر، أزرق، نيلي، بنفسجي، من الأحمر إلى البنفسجي كما تبتلع الشمس الكثبان.'},
     {h:'السبب', t:'كل لون له <span class="kw b">معامل انكسار</span> خاص به: البنفسجي ينحرف أكثر، والأحمر أقل. لذلك تتفرق الألوان داخل المنشور.', hook:'تخيّل كل لون لابسًا صندلًا مختلف الثقل: البنفسجي صندل ثقيل يلتوي كثيرًا، والأحمر صندل خفيف يكاد يمشي مستقيمًا. لذلك يتفرّقون داخل المنشور: لكل لون معامل انكسار خاص به.'},
     {h:'ملاحظة مهمة', t:'ضوء الليزر <span class="kw g">أحادي اللون</span> (لون واحد) فلا يتحلل عند مروره في المنشور.', hook:'تخيّل عدّاءً واحدًا يدخل الرمل وحده: لا يمكن أن يتفرّق لأنه لا يوجد من يختلف عنه. الليزر لون واحد، فلا شيء يتحلل عند مروره في المنشور.'}
   ],
   sim:'prism',
   obs:'شعاع أبيض واحد يدخل المنشور، ويخرج منه سبعة ألوان مرتبة. جرّب ضوء الليزر الأحمر: يخرج شعاع واحد فقط.',
   qs:[
-    {type:'trous', q:'عند مرور الضوء الأبيض في منشور يتحلل إلى .... ألوان.', a:'سبعة', why:'ألوان الطيف المرئي سبعة: الأحمر، البرتقالي، الأصفر، الأخضر، الأزرق، البنفسجي… ومنها يُعدّ بعضهم الأزرق نيليًّا.'},
+    {type:'trous', q:'عند مرور الضوء الأبيض في منشور يتحلل إلى .... ألوان.', a:'سبعة', why:'ألوان الطيف المرئي سبعة: الأحمر، البرتقالي، الأصفر، الأخضر، الأزرق، النيلي، البنفسجي.'},
     {type:'qcm', q:'أي لون ينحرف أكثر داخل المنشور؟', choices:['البنفسجي','الأحمر','الأصفر','الأخضر'], a:0, why:'البنفسجي أكبر معامل انكسار بين ألوان الطيف، لذلك ينحرف أكثر من الجميع.'},
     {type:'qcm', q:'الترتيب الصحيح لألوان الطيف من الأكثر انحرافًا إلى الأقل:', choices:['البنفسجي، الأزرق، الأخضر، الأصفر، البرتقالي، الأحمر','الأحمر، البرتقالي، الأصفر، الأخضر، الأزرق، البنفسجي','الأخضر، الأحمر، البنفسجي، الأصفر','الأصفر، البنفسجي، الأحمر، الأزرق'], a:0, why:'البنفسجي ينحرف أكثر، والأحمر أقل الألوان انحرافًا.'},
     {type:'qcm', q:'لماذا لا يتحلل ضوء الليزر الأحمر في المنشور؟', choices:['لأنه أحادي اللون','لأنه ضوء قوي','لأنه ينعكس كليًّا','لأنه لا يدخل المنشور'], a:0, why:'التحلل يحتاج ألوانًا مختلفة بمعاملات انكسار مختلفة. الليزر لون واحد فلا شيء يتفرّق.'}
@@ -397,7 +400,7 @@ const COURSE = [
   sub:'قصر النظر • طول النظر • التصحيح بالعدسات',
   defs:[
     {h:'التعريف من الدفتر', t:'<b>قصر النظر:</b> رؤية الأشياء <span class="kw">القريبة</span> بوضوح، والبعيدة غير واضحة. الصورة تتكون <span class="kw b">أمام الشبكية</span>، وتُصحح بعدسة <span class="kw g">مقعرة</span>.', hook:'تخيّل صيادًا على شاطئ نواكشوط يرى السمكة في شبكته أمامه بوضوح تام، لكن القارب البعيد ضبابي كأنه في عاصفة. الأشعة تتجمع قبل الشبكية، والعدسة المقعرة تؤخر التجمع حتى يصل إليها.'},
-    {h:'التعريف من الدفتر', t:'<b>طول النظر:</b> رؤية الأشياء <span class="kw">البعيدة</span> بوضوح، والقريبة غير واضحة. الصورة تتكون <span class="kw b">خلف الشبكية</span>، وتُصحح بعدسة <span class="kw g">محدبة</span>.', hook:'تخيّل جدًّا يقرأ المصحف: يرى الغلاف والجدار البعيد بوضوح، لكن الكلام القريب يرقص أمام عينيه. الصورة تتجمع خلف الشبكية، والعدسة المحدبة تسبقها إليها.'},
+    {h:'التعريف من الدفتر', t:'<b>طول النظر:</b> رؤية الأشياء <span class="kw">البعيدة</span> بوضوح، والقريبة غير واضحة. الصورة تتكون <span class="kw b">خلف الشبكية</span>، وتُصحح بعدسة <span class="kw g">محدبة</span>.', hook:'تخيّل جدًّا يقرأ كتابًا: يرى الغلاف والجدار البعيد بوضوح، لكن الكلام القريب يرقص أمام عينيه. الصورة تتجمع خلف الشبكية، والعدسة المحدبة تسبقها إليها.'},
     {h:'لماذا؟', t:'الشبكية هي الحاجز الذي يجب أن تتجمع عليه الصورة. إذا تجمعت أمامها أو خلفها رأى صاحبها صورة غير واضحة، وتكون العين <span class="kw">متعبة</span>.', hook:'تخيّل شاشة سينما في نواكشوط هي الشبكية: الفيلم يجب أن يقع عليها بالضبط. أمامها أو خلفها تعني صورة ضبابية وعينًا متعبة تحكّها باليد.'}
   ],
   sim:'eye',
@@ -439,7 +442,7 @@ const COURSE = [
   defs:[
     {h:'التعريف من الدفتر', t:'<b>العنصر:</b> مادة تتكون من <span class="kw">ذرة</span> واحدة أو عدة ذرات من <span class="kw">نفس النوع</span>.', hook:'تخيّل كيس ملح من إديجي: كل حبة فيه من نفس النوع، فالكيس كله قطعة عنصر واحد. لو خلطت فيه سكرًا لصار مركّبًا لا عنصرًا.'},
     {h:'الفلزات', t:'صلبة عدا <span class="kw b">الزئبق</span> فهو سائل، قابلة للطرق والسحب، جيدة التوصيل للحرارة والكهرباء، غلافها الأخير أقل من نصف ممتلئ.<br>أمثلة: النحاس Cu، الألومنيوم Al، الحديد Fe، الفضة Ag.', hook:'تخيّل سلك نحاس في ورشة الميناء يُمطّ ويُطرق ويوصل الكهرباء، وترمومترًا فيه زئبق سائل. كل الفلزات صلبة إلا الزئبق: هو الوحيد الذي يسيل كالماء.'},
-    {h:'اللافلزات', t:'صلبة أو غازية، هشّة قابلة للكسر، لا توصّل، غلافها الأخير ممتلئ.<br>أمثلة: الأكسجين O، الكربون C، الفلور F، الكلور Cl.', hook:'تخيّل فحمة تتكسر بين أصابعك في الشارع، والأكسجين الذي تتنفسه في الهواء: هشّة لا تُطوى ولا توصل، وغلافها الأخير ممتلئ.'},
+    {h:'اللافلزات', t:'صلبة أو غازية، هشّة قابلة للكسر، لا توصّل، غلافها الأخير <span class="kw b">غير ممتلئ</span> (عدا الغازات النبيلة).<br>أمثلة: الأكسجين O (2، 6)، الكربون C (2، 4)، الفلور F، الكلور Cl.', hook:'تخيّل فحمة تتكسر بين أصابعك في الشارع، والأكسجين الذي تتنفسه في الهواء: هشّة لا تُطوى ولا توصّل، وغلافها الأخير ناقص: الأكسجين عنده ستة في غلافه الأخير، والكربون أربعة، لا ثمانية.'},
     {h:'أشباه الفلزات', t:'خصائصها بين الفلزات واللافلزات، مثل السيليسيوم Si.', hook:'تخيّل السيليسيوم في قلب هاتفك داخل جيبك: لا هو فلز يُطرق ولا لافلز يُكسر، بل بين بين. وهو أساس صناعة الإلكترونيات كلها.'},
     {h:'الغلاف الإلكتروني', t:'الإلكترونات تدور حول النواة في أغلفة: <span class="kw">K</span> ثم <span class="kw">L</span> ثم <span class="kw">M</span>… والتوزيع 2، 8، 8…<br>مثال الألومنيوم (Z = 13): 2، 8، 3.', hook:'تخيّل أطفالًا يدورون حول نار في الليل: الحلقة الأولى تتسع لطفلين، ثم ثمانية، ثم ثمانية. الألومنيوم 2، 8، 3: حلقته الأخيرة ناقصة، لذلك هو فلز.'}
   ],
@@ -2776,7 +2779,6 @@ SIM.atom = function(stage, ctrls){
   build();
   return { destroy(){ MODE.destroy(); A.destroy(); } };
 };
-
 /* ============================================================
    محرّك التطبيق: الفصول، المحاكاة، أسئلة الإتقان، الحفظ
    ============================================================ */
@@ -2795,6 +2797,13 @@ function numWrap(s){
   });
 }
 function qid(ci,qi){ return COURSE[ci].id+':'+qi; }
+function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
+function permFor(seedStr,n){
+  const arr=[]; for(let i=0;i<n;i++) arr.push(i);
+  let x=hashStr(seedStr)||1;
+  for(let i=n-1;i>0;i--){ x=(Math.imul(x,1664525)+1013904223)>>>0; const j=Math.floor((x/4294967296)*(i+1)); const t=arr[i]; arr[i]=arr[j]; arr[j]=t; }
+  return arr;
+}
 function totalQ(){ return COURSE.reduce((a,c)=>a+c.qs.length,0); }
 function masteredCount(){
   let n=0;
@@ -2811,17 +2820,34 @@ let simInstance = null;
 function buildChips(){
   chips.innerHTML = '';
   COURSE.forEach((c,i)=>{
-    const b = el('button','chip'+(i===cur?' on':'')+(chapterDone(i)?' done':''),
-      '<span class="n">'+c.n+'</span>'+c.title);
-    b.addEventListener('click', ()=>go(i));
+    const locked = !chapterUnlocked(i);
+    const b = el('button','chip'+(i===cur?' on':'')+(chapterDone(i)?' done':'')+(locked?' lock':''),
+      '<span class="n">'+(locked?'🔒':c.n)+'</span>'+c.title);
+    b.addEventListener('click', ()=>{ if(locked){ gateMsg(i); return; } go(i); });
     chips.appendChild(b);
   });
-  const b = el('button','chip'+(cur===COURSE.length?' on':''), '<span class="n">★</span>المراجعة الشاملة');
-  b.addEventListener('click', ()=>go(COURSE.length));
+  const rvLocked = !allDone();
+  const b = el('button','chip'+(cur===COURSE.length?' on':'')+(rvLocked?' lock':''),
+    '<span class="n">'+(rvLocked?'🔒':'★')+'</span>المراجعة الشاملة');
+  b.addEventListener('click', ()=>{ if(rvLocked){ gateMsg(COURSE.length); return; } go(COURSE.length); });
   chips.appendChild(b);
 }
 function chapterDone(i){
   return COURSE[i].qs.every((q,qi)=>(store.streaks[qid(i,qi)]||0)>=2);
+}
+function allDone(){ let ok=true; COURSE.forEach((c,i)=>{ if(!chapterDone(i)) ok=false; }); return ok; }
+function chapterUnlocked(i){ return i<=0 || chapterDone(i-1); }
+function gateMsg(i){
+  const msg = (i < COURSE.length)
+    ? '🔒 الفصل '+(i+1)+' مقفل. لا تنتقل حتى تُتقن الفصل '+i+' أولًا: أجب عن كل أسئلته صحيحًا مرتين متتاليتين.'
+    : '🔒 المراجعة الشاملة تُفتح بعد إتقان الفصول الثمانية كلها.';
+  let box = document.getElementById('gateBox');
+  if(!box){ box = el('div','gate-note'); box.id='gateBox'; app.insertBefore(box, app.firstChild); }
+  box.innerHTML = msg;
+  box.classList.add('show');
+  clearTimeout(window._gateT);
+  window._gateT = setTimeout(function(){ box.classList.remove('show'); }, 7000);
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 function updateMastery(){
   const t = totalQ(), m = masteredCount();
@@ -2833,8 +2859,10 @@ function updateMastery(){
 
 /* ---------- عرض الفصل ---------- */
 function go(i){
+  if(i>0 && i<COURSE.length && !chapterUnlocked(i)){ gateMsg(i); return; }
+  if(i>=COURSE.length && !allDone()){ gateMsg(COURSE.length); return; }
   cur = i;
-  try{ history.replaceState(null,'','#ch'+i); }catch(e){}
+  try{ history.replaceState(null,'', i>=COURSE.length ? '#rev' : '#ch'+(i+1)); }catch(e){}
   if(simInstance && simInstance.destroy) { try{ simInstance.destroy(); }catch(e){} }
   simInstance = null;
   buildChips(); updateMastery();
@@ -3016,15 +3044,18 @@ function renderQ(ci, qi, wrap){
 
   if(q.type==='qcm'){
     const box = el('div','choices');
-    q.choices.forEach((ch,idx)=>{
+    const order = permFor(qid(ci,qi), q.choices.length);
+    const correctDisp = order.indexOf(q.a);
+    order.forEach((orig,idx)=>{
+      const ch = q.choices[orig];
       const b = el('button','choice','<span class="tick">'+['أ','ب','ج','د'][idx]+'</span><span>'+numWrap(ch)+'</span>');
       b.addEventListener('click', ()=>{
         if(box.dataset.locked) return;
         box.dataset.locked='1';
-        const ok = idx===q.a;
+        const ok = idx===correctDisp;
         box.querySelectorAll('.choice').forEach((x,j)=>{
           x.disabled = true;
-          if(j===q.a) x.classList.add('right');
+          if(j===correctDisp) x.classList.add('right');
           if(j===idx && !ok) x.classList.add('wrong');
         });
         wrap._after(ok);
@@ -3107,40 +3138,63 @@ function renderReview(){
   card.innerHTML = '<div class="ch-head"><div class="ch-num" style="background:#0e1526">★</div>'+
     '<div><h2 class="ch-title">المراجعة الشاملة</h2><p class="ch-sub">كل أسئلة الدرس مخلوطة — الإتقان الكامل يعني أنك حفظت الدرس كله</p></div></div>';
   app.appendChild(card);
-
-  // بناء قائمة أسئلة من كل الفصول
-  const all = [];
-  COURSE.forEach((c,ci)=>c.qs.forEach((q,qi)=>all.push({ci,qi})));
   const box = el('div','qbox');
   card.appendChild(box);
-  let i = 0;
-  const wrong = [];
+
+  const all = [];
+  COURSE.forEach((c,ci)=>c.qs.forEach((q,qi)=>all.push({ci,qi})));
+  const pool = [];
+  COURSE.forEach(c=>c.qs.forEach(q=>{ if(q.type==='trous' && pool.indexOf(q.a)<0) pool.push(q.a); }));
+
+  let queue = all.slice();
+  const p0 = permFor('rev-'+all.length, queue.length);
+  queue = p0.map(k=>queue[k]);
+  let wrongCount = 0, answered = 0;
+
+  function finish(){
+    box.innerHTML = '<div style="text-align:center;padding:20px"><h3 style="font-size:24px;margin-bottom:8px">تمّت المراجعة</h3>'+
+      '<p style="color:#475467">أخطأت في '+wrongCount+' مرة. كل سؤال أخطأت فيه عاد إليك حتى تجيب عنه صحيحًا.</p></div>';
+  }
 
   function step(){
-    if(i >= all.length){
-      box.innerHTML = '<div style="text-align:center;padding:20px"><h3 style="font-size:24px;margin-bottom:8px">تمّت المراجعة</h3>'+
-        '<p style="color:#475467">أخطأت في '+wrong.length+' سؤالًا. أعد الفصل الذي ينتمي إليه السؤال لتثبيته.</p></div>';
-      return;
-    }
-    const {ci,qi} = all[i];
+    if(queue.length===0){ finish(); return; }
+    const it = queue[0], ci = it.ci, qi = it.qi;
     const c = COURSE[ci], q = c.qs[qi];
-    box.innerHTML = '<div class="qcount" style="margin-bottom:10px">'+c.title+' — سؤال '+(i+1)+' / '+all.length+'</div>';
-    const qt = el('div','qtext', q.q);
+    box.innerHTML = '<div class="qcount" style="margin-bottom:10px">'+c.title+' — بقي '+queue.length+' سؤالًا</div>';
+    const qt = el('div','qtext');
+    qt.innerHTML = numWrap(q.type==='trous' ? q.q.replace('....','<span class="blank"></span>') : q.q);
     box.appendChild(qt);
+
+    let opts;
+    if(q.type==='qcm'){
+      opts = [q.choices[q.a]];
+      q.choices.forEach((t,i)=>{ if(i!==q.a) opts.push(t); });
+    } else {
+      const others = pool.filter(w=>w!==q.a);
+      const pp = permFor('d-'+qid(ci,qi), others.length);
+      opts = [q.a, others[pp[0]], others[pp[1]], others[pp[2]]];
+    }
+    const ord = permFor('o-'+qid(ci,qi)+'-'+answered, opts.length);
+    const correctDisp = ord.indexOf(0);
     const ch = el('div','choices');
-    const choices = q.type==='qcm' ? q.choices : [q.a, '—', '—', '—'];
-    const correctIdx = q.type==='qcm' ? q.a : 0;
-    choices.forEach((t,idx)=>{
-      const b = el('button','choice','<span class="tick">'+['أ','ب','ج','د'][idx]+'</span><span>'+t+'</span>');
+    ord.forEach((k,idx)=>{
+      const b = el('button','choice','<span class="tick">'+['أ','ب','ج','د'][idx]+'</span><span>'+numWrap(opts[k])+'</span>');
       b.addEventListener('click', ()=>{
-        ch.querySelectorAll('.choice').forEach((x,j)=>{ x.disabled=true; if(j===correctIdx) x.classList.add('right'); });
-        if(idx!==correctIdx){ b.classList.add('wrong'); wrong.push({ci,qi}); }
-        const fb = el('div','fb show '+(idx===correctIdx?'ok':'no'),
-          (idx===correctIdx?'✔ صحيح':'✘ الإجابة الصحيحة: '+choices[correctIdx])+'<span class="why">'+q.why+'</span>');
+        if(ch.dataset.locked) return;
+        ch.dataset.locked='1';
+        ch.querySelectorAll('.choice').forEach((x,j)=>{ x.disabled=true; if(j===correctDisp) x.classList.add('right'); });
+        const ok = idx===correctDisp;
+        if(!ok) b.classList.add('wrong');
+        const fb = el('div','fb show '+(ok?'ok':'no'),
+          (ok?'✔ صحيح':'✘ الإجابة الصحيحة: '+numWrap(opts[0]))+'<span class="why">'+numWrap(q.why||'')+'</span>');
         box.appendChild(fb);
+        answered++;
+        queue.shift();
+        if(ok){ /* محفوظ */ }
+        else { wrongCount++; queue.splice(Math.min(3,queue.length),0,{ci:ci,qi:qi}); }
         const nb = el('button','btn','التالي ←');
         nb.style.marginTop='12px';
-        nb.onclick=()=>{ i++; step(); };
+        nb.onclick = step;
         box.appendChild(nb);
       });
       ch.appendChild(b);
@@ -3156,16 +3210,20 @@ document.getElementById('resetAll').addEventListener('click', ()=>{
     store = {streaks:{}}; save(); go(0);
   }
 });
+function hashTarget(){
+  const raw = location.hash || '';
+  if(raw === '#rev') return COURSE.length;
+  const m = raw.match(/^#ch(\d+)$/);
+  if(m) return clamp(parseInt(m[1],10)-1, 0, COURSE.length);
+  return 0;
+}
 window.addEventListener('hashchange', ()=>{
-  const h = parseInt((location.hash||'').replace('#ch',''),10) - 1;
-  if(Number.isFinite(h) && h!==cur) go(clamp(h,0,COURSE.length-1));
+  const t = hashTarget();
+  if(t!==cur) go(t);
 });
 buildChips();
 updateMastery();
-(function(){
-  const h = parseInt((location.hash||'').replace('#ch',''),10) - 1;
-  go(Number.isFinite(h)? clamp(h,0,COURSE.length-1) : 0);
-})();
+go(hashTarget());
 
 </script></body>
 </html>
