@@ -107,6 +107,8 @@ main{padding-top:22px;padding-bottom:40px}
 .formula small{font-size:14px;color:#9fb0cc;font-weight:500}
 
 /* ---------- simulation stage ---------- */
+.proof{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(37,99,235,.35)}
+.proof-h{font-size:13px;font-weight:800;color:#1d4ed8;margin-bottom:6px}
 .simple{margin-top:10px;background:#eef6ff;border-inline-start:4px solid #2563eb;border-radius:10px;padding:10px 12px}
 .simple b{display:block;font-size:14px;color:#1d4ed8;margin-bottom:4px}
 .simple p{margin:0;font-size:16px;line-height:1.75;color:#233047}
@@ -623,6 +625,242 @@ function bg(ctx,W,H,c1,c2){
 }
 
 /* ============================================================
+   البرهان العملي المتحرك: تجربة حقيقية متحركة بجانب كل صورة
+   ============================================================ */
+(function(){
+  const CW = 320, CH = 180;
+  const Y='#ffd34d', B='#6fb4ff', RD='#ff6b6b', G='#5fe39b', W='#eef4ff', M='#8fa3c4';
+
+  function style(){
+    if(document.getElementById('realmovCss')) return;
+    const st=document.createElement('style'); st.id='realmovCss';
+    st.textContent = ''
+     + '.realmov{margin:0 0 10px}'
+     + '.realmov-cv{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#0a1020}'
+     + '.realmov-cap{margin:6px 2px 0;font-size:13px;line-height:1.6;color:#a8c0e0;font-weight:600;text-align:start}'
+     + '.realmov-tag{display:inline-block;font-size:11px;font-weight:800;color:#0b1220;background:#5fe39b;'
+     + 'border-radius:999px;padding:2px 8px;margin-inline-end:6px}';
+    document.head.appendChild(st);
+  }
+
+  function ln(g,x1,y1,x2,y2,c,w,alpha){
+    g.globalAlpha = alpha===undefined?1:alpha; g.strokeStyle=c; g.lineWidth=w||2; g.lineCap='round';
+    g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); g.globalAlpha=1;
+  }
+  function dt(g,x,y,r,c){ g.fillStyle=c; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
+  function glow(g,x,y,r,c){ const gr=g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,c); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
+  function box(g,x,y,w,h,c){ g.fillStyle=c; g.fillRect(x,y,w,h); }
+  function txt(g,s,x,y,c,size,align){ g.font='800 '+(size||11)+'px system-ui,Tajawal,sans-serif'; g.fillStyle=c; g.textAlign=align||'center'; g.textBaseline='middle'; g.direction='rtl'; g.fillText(s,x,y); }
+
+  const SC = {};
+
+  /* 1) الظل: مصباح + جسم يتحرك + حاجز */
+  SC.shadow = function(g,t){
+    const L={x:24,y:90}, WALL=296, ox=120+58*Math.sin(t*0.8), h=20;
+    box(g,WALL,18,7,144,'#dfe6f5');
+    glow(g,L.x,L.y,34,'rgba(255,211,77,.35)'); dt(g,L.x,L.y,7,Y);
+    for(let i=-5;i<=5;i++){
+      const y=L.y+i*15, hit=Math.abs(y-L.y)<h;
+      const yw = L.y + (y-L.y)*(WALL-L.x)/(ox-L.x);
+      ln(g,L.x,L.y, hit?ox:WALL, hit?y:yw, 'rgba(255,211,77,.55)', 1.5);
+    }
+    const sTop = L.y - h*(WALL-L.x)/(ox-L.x), sBot = L.y + h*(WALL-L.x)/(ox-L.x);
+    box(g,WALL,Math.max(18,sTop),7,Math.min(162,sBot)-Math.max(18,sTop),'rgba(0,0,0,.85)');
+    box(g,ox-5,L.y-h,10,h*2,'#d2603a');
+    txt(g,'المصباح',L.x+2,L.y+22,Y,10);
+    txt(g,'الحاجز',WALL-2,170,W,10);
+    return ox<120 ? 'الجسم قريب من المصباح: الظل كبير على الحاجز.'
+                  : 'الجسم بعيد عن المصباح: الظل صغير. الضوء يمشي مستقيمًا.';
+  };
+
+  /* 2) المرآة: شعاع ساقط وشعاع منعكس */
+  SC.mirror = function(g,t){
+    const cx=160, cy=128, a=(38+14*Math.sin(t*0.9))*Math.PI/180, L=96;
+    ln(g,40,cy,300,cy,'#9fc7e8',4);
+    for(let i=0;i<13;i++) ln(g,44+i*20,cy+16,52+i*20,cy+5,'#51698c',1.5);
+    ln(g,cx,cy,cx,26,W,1.2,0.55);
+    const x1=cx-L*Math.sin(a), y1=cy-L*Math.cos(a), x2=cx+L*Math.sin(a), y2=cy-L*Math.cos(a);
+    ln(g,x1,y1,cx,cy,Y,2.5); ln(g,cx,cy,x2,y2,G,2.5);
+    const k=(t*1.6)%1;
+    dt(g, x1+(cx-x1)*k, y1+(cy-y1)*k, 3, '#fff2b8');
+    dt(g, cx+(x2-cx)*k, cy+(y2-cy)*k, 3, '#c9ffe0');
+    g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=1; g.beginPath(); g.arc(cx,cy,34,-Math.PI/2-a,-Math.PI/2); g.stroke();
+    g.beginPath(); g.arc(cx,cy,34,-Math.PI/2,-Math.PI/2+a); g.stroke();
+    txt(g,'العمود المقام',cx,18,W,10);
+    txt(g,'ساقط',x1+14,y1+14,Y,10); txt(g,'منعكس',x2-16,y2+14,G,10);
+    return 'الشعاع الساقط والشعاع المنعكس: الزاويتان متساويتان دائمًا.';
+  };
+
+  /* 3) الانكسار: ليزر يدخل قطعة زجاج */
+  SC.refraction = function(g,t){
+    const bx=120, bw=88, by=52, bh=76, cy=by+bh/2;
+    const inc=(30+10*Math.sin(t*0.7))*Math.PI/180;
+    g.fillStyle='rgba(120,200,255,.20)'; g.strokeStyle='#bfe2ff'; g.lineWidth=1.5;
+    g.beginPath(); g.moveTo(bx,by); g.lineTo(bx+bw,by); g.lineTo(bx+bw,by+bh); g.lineTo(bx,by+bh); g.closePath(); g.fill(); g.stroke();
+    const x0=bx-70, y0=cy-Math.tan(inc)*70;
+    ln(g,x0,y0,bx,cy,Y,2.5);
+    const s=Math.sin(Math.asin(Math.sin(inc)/1.5));
+    const xin=bx+bw*0.62, yin=cy+Math.tan(s)*bw*0.62;
+    ln(g,bx,cy,xin,yin,'#ffe9a0',2.5);
+    ln(g,xin,yin,300,yin,'#ffe9a0',2.5);
+    ln(g,bx,cy,bx,cy-40,W,1,0.4);
+    const k=(t*1.4)%1;
+    dt(g,x0+(bx-x0)*k,y0+(cy-y0)*k,2.6,'#fff8d0');
+    txt(g,'هواء',30,26,W,10); txt(g,'زجاج',bx+bw/2,by+bh+14,'#bfe2ff',10);
+    return 'الليزر يدخل الزجاج: يمشي أبطأ، فينحني، ثم يخرج موازيًا لمساره.';
+  };
+
+  /* 4) المنشور: تحلل الضوء الأبيض */
+  SC.prism = function(g,t){
+    const A=[118,34],C=[62,138],D=[174,138],E=[104,96];
+    g.fillStyle='rgba(150,205,255,.18)'; g.strokeStyle='#bfe2ff'; g.lineWidth=1.5;
+    g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(C[0],C[1]); g.lineTo(D[0],D[1]); g.closePath(); g.fill(); g.stroke();
+    ln(g,20,72,E[0],E[1],W,2.5);
+    const cols=['#ff4040','#ff9430','#ffe03b','#4be06a','#4aa3ff','#6a6bff','#c062ff'];
+    const k=(t*1.2)%1;
+    cols.forEach(function(c,i){
+      const y=E[1]+(i-3)*7.5;
+      ln(g,E[0],E[1],230,y,c,2,0.95);
+      ln(g,230,y,300,60+i*13,c,2,0.85);
+      dt(g,E[0]+(230-E[0])*k,E[1]+(y-E[1])*k,2,c);
+    });
+    box(g,300,44,8,110,'#1b2740');
+    cols.forEach(function(c,i){ box(g,300,50+i*14,8,13,c); });
+    txt(g,'ضوء أبيض',34,60,W,10); txt(g,'منشور',A[0]+6,152,'#bfe2ff',10);
+    return 'الضوء الأبيض خليط ألوان: المنشور يفرّقها من الأحمر إلى البنفسجي.';
+  };
+
+  /* 5) العدسة: أشعة تتجمع في البؤرة */
+  SC.lens = function(g,t){
+    const lx=132, cy=90, f=64+26*Math.sin(t*0.7);
+    ln(g,8,cy,312,cy,'#41557c',1,0.8);
+    g.fillStyle='rgba(143,205,255,.35)'; g.strokeStyle='#bfe2ff'; g.lineWidth=1.6;
+    g.beginPath(); g.moveTo(lx,26); g.quadraticCurveTo(lx+34,cy,lx,154); g.quadraticCurveTo(lx-34,cy,lx,26); g.closePath(); g.fill(); g.stroke();
+    [-56,-28,0,28,56].forEach(function(h){
+      ln(g,8,cy+h,lx,cy+h,Y,2,0.9);
+      const ex=lx+f;
+      ln(g,lx,cy+h,ex,cy,'#ffd88a',2,0.95);
+      ln(g,ex,cy,300,cy+h*1.6,'#ffd88a',2,0.45);
+    });
+    dt(g,lx+f,cy,4,RD);
+    txt(g,'البؤرة',lx+f,cy+18,RD,10);
+    txt(g,'عدسة محدبة',lx,166,'#bfe2ff',10);
+    return 'الأشعة المتوازية تتجمّع في نقطة واحدة: البؤرة. كلما كانت العدسة أقوى اقتربت البؤرة.';
+  };
+
+  /* 6) النظارة: صورة واضحة ثم ضبابية */
+  SC.eye = function(g,t){
+    const blur = Math.max(0, Math.sin(t*0.9))*5.5;
+    g.fillStyle='#0f1a2e'; g.fillRect(0,0,CW,CH);
+    // écran (شبكية)
+    g.strokeStyle='#5b7fc0'; g.lineWidth=2; g.beginPath(); g.arc(246,90,58,-1.1,1.1); g.stroke();
+    txt(g,'الشبكية',246,150,RD,10);
+    // image sur la rétine
+    g.save();
+    g.globalAlpha = blur>2 ? 0.35 : 0.95;
+    for(let i=0;i<(blur>0.4?7:1);i++){
+      const dx = blur? Math.cos(i*2.3)*blur : 0, dy = blur? Math.sin(i*1.7)*blur : 0;
+      txt(g,'أ',246+dx,88+dy, blur>2?'#9fb0cf':'#5fe39b', 30);
+    }
+    g.restore();
+    // lentille
+    g.fillStyle='rgba(143,205,255,.35)'; g.strokeStyle='#bfe2ff'; g.lineWidth=1.5;
+    g.beginPath(); g.moveTo(120,50); g.quadraticCurveTo(150,90,120,130); g.quadraticCurveTo(90,90,120,50); g.closePath(); g.fill(); g.stroke();
+    // rayons
+    ln(g,20,70,120,72,Y,1.8,0.8); ln(g,20,110,120,108,Y,1.8,0.8);
+    ln(g,120,72,246,86,'#ffd88a',1.8,0.8); ln(g,120,108,246,92,'#ffd88a',1.8,0.8);
+    return blur>2 ? 'بدون نظارة: الأشعة تتجمّع في غير مكانها، والصورة على الشبكية ضبابية.'
+                  : 'بالنظارة: الأشعة تتجمّع بالضبط على الشبكية، والصورة واضحة.';
+  };
+
+  /* 7) الميزان: نفس الكتلة، وزن مختلف */
+  SC.force = function(g,t){
+    const moon = (Math.floor(t/3.2)%2)===1;
+    const target = moon?34:68, L = target;
+    ln(g,150,16,150,16,'#c9d3e8',1);
+    g.strokeStyle='#c9d3e8'; g.lineWidth=2; g.beginPath(); g.moveTo(150,16);
+    for(let i=1;i<=10;i++) g.lineTo(150+(i%2?7:-7), 16+L*i/10);
+    g.stroke();
+    const y=16+L;
+    g.fillStyle='#c79a5b'; g.beginPath(); g.moveTo(150-16,y); g.lineTo(150+16,y); g.quadraticCurveTo(150+26,y+34,150+18,y+44);
+    g.lineTo(150-18,y+44); g.quadraticCurveTo(150-26,y+34,150-16,y); g.fill();
+    txt(g,'5 كغ',150,y+26,'#3b2a17',11);
+    g.strokeStyle='#4a5568'; g.lineWidth=2; g.strokeRect(196,20,104,44);
+    txt(g, moon?'القمر':'الأرض',248,32,moon?'#c9d3e8':Y,11);
+    txt(g, moon?'P = 8 N':'P = 49 N',248,52,moon?B:RD,13);
+    txt(g,'النابض يتمدّد حسب قوة الجذب فقط',150,168,M,10);
+    return moon ? 'على القمر: الكتلة نفسها 5 كغ، لكن الجذب أضعف، فالوزن 8 نيوتن فقط.'
+                : 'على الأرض: الكتلة 5 كغ، والوزن 49 نيوتن. النابض يقيس القوة لا الكتلة.';
+  };
+
+  /* 8) التوصيل: نحاس أم كبريت */
+  SC.atom = function(g,t){
+    const cu = (Math.floor(t/3.2)%2)===0;
+    const on = cu;
+    const col = cu ? '#d98b4a' : '#e8e04a';
+    // circuit
+    g.strokeStyle='#5b7fc0'; g.lineWidth=3;
+    g.beginPath(); g.moveTo(60,40); g.lineTo(260,40); g.lineTo(260,140); g.lineTo(60,140); g.closePath(); g.stroke();
+    // lampe
+    if(on) glow(g,160,40,26,'rgba(255,224,80,.55)');
+    dt(g,160,40,9, on?Y:'#2a3550');
+    // échantillon
+    g.fillStyle=col; g.fillRect(146,124,28,32);
+    txt(g, cu?'نحاس':'كبريت',160,168,cu?'#f0b27a':'#e8e04a',11);
+    // pile
+    g.fillStyle='#4a5568'; g.fillRect(50,78,12,44);
+    txt(g,'بطارية',44,100,W,9,'right');
+    // courant
+    if(on){
+      const k=(t*2)%1;
+      const per=2*(200+100);
+      let d=k*per, x,y;
+      if(d<200){ x=60+d; y=40; } else if(d<300){ x=260; y=40+(d-200); } else if(d<500){ x=260-(d-300); y=140; } else { x=60; y=140-(d-500); }
+      dt(g,x,y,4,'#ffe98a');
+    }
+    txt(g, on?'المصباح يضيء':'المصباح مطفأ',160,20,on?G:M,11);
+    return cu ? 'النحاس فلز: يمرّر الكهرباء، فيضيء المصباح.'
+              : 'الكبريت لافلز: لا يمرّر الكهرباء، والمصباح يبقى مطفأً.';
+  };
+
+  window.buildRealAnim = function(host, key){
+    const scene = SC[key];
+    if(!scene || !window.requestAnimationFrame) return null;
+    style();
+    const wrap = document.createElement('div'); wrap.className='realmov';
+    const cv = document.createElement('canvas'); cv.className='realmov-cv'; cv.setAttribute('role','img');
+    const cap = document.createElement('p'); cap.className='realmov-cap';
+    cap.innerHTML = '<span class="realmov-tag">متحرّك</span>';
+    const span = document.createElement('span');
+    cap.appendChild(span);
+    wrap.append(cv, span.parentNode===cap?cap:cap);
+    host.appendChild(wrap);
+    const g = cv.getContext('2d');
+    const calm = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const t0 = performance.now();
+    let raf = 0, visible = true;
+    let io = null;
+    if(window.IntersectionObserver){
+      io = new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }, {threshold:0.02});
+      io.observe(wrap);
+    }
+    function frame(now){
+      raf = requestAnimationFrame(frame);
+      if(!visible) return;
+      const w = cv.clientWidth || CW, dpr = Math.min(2, window.devicePixelRatio||1), px = Math.round(w*dpr);
+      if(cv.width !== px){ cv.width = px; cv.height = Math.round(px*CH/CW); }
+      const s = px/CW;
+      g.setTransform(s,0,0,s,0,0);
+      g.fillStyle='#0a1020'; g.fillRect(0,0,CW,CH);
+      const tt = calm ? 1.2 : (now - t0)/1000;
+      const c = scene(g, tt);
+      if(c && span.textContent !== c) span.textContent = c;
+    }
+    raf = requestAnimationFrame(frame);
+    return { el:wrap, destroy:function(){ cancelAnimationFrame(raf); if(io) io.disconnect(); wrap.remove(); } };
+  };
+})();
+/* ============================================================
    الشيء الحقيقي: صور فوتوغرافية حقيقية للعدسات والأجهزة،
    بجانب الرسم التخطيطي، ليرى التلميذ الفرق بين الاثنين.
    ============================================================ */
@@ -692,7 +930,7 @@ function bg(ctx,W,H,c1,c2){
     if(!d || !host) return;
     style();
     const box = document.createElement('div'); box.className='realbox';
-    let h = '<div class="realbox-h"><b>الشيء الحقيقي</b><span class="tg">صورة فوتوغرافية</span></div><div class="realgrid">';
+    let h = '<div class="realbox-h"><b>الشيء الحقيقي</b><span class="tg">صورة · تجربة متحركة</span></div><div class="realgrid">';
     d.items.forEach(function(it){
       h += '<figure class="realitem"><img src="'+it.src+'" alt="" loading="lazy"><figcaption>'+it.cap+'</figcaption></figure>';
     });
@@ -703,8 +941,119 @@ function bg(ctx,W,H,c1,c2){
       return '<a href="'+it.page+'" target="_blank" rel="noopener">'+it.credit+'</a>';
     }).join(' · ') + ' — ويكيميديا كومنز</p>';
     box.innerHTML = h;
+    const animHost = document.createElement('div');
+    box.insertBefore(animHost, box.children[1] || null);
+    if(window.buildRealAnim) window.buildRealAnim(animHost, key);
     host.appendChild(box);
   };
+})();
+/* ============================================================
+   لوحة الرسم: مكان يشرح فيه التلميذ بإصبعه أو بالفأرة
+   ============================================================ */
+(function(){
+  if(document.getElementById('wbFab')) return;
+  const st = document.createElement('style');
+  st.textContent = ''
+   + '.wb-fab{position:fixed;inset-inline-end:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;'
+   + 'width:58px;height:58px;border-radius:50%;background:#2563eb;color:#fff;border:0;font-size:24px;line-height:1;'
+   + 'box-shadow:0 8px 22px rgba(2,6,23,.45);cursor:pointer;display:flex;align-items:center;justify-content:center}'
+   + '.wb-fab:active{transform:scale(.96)}'
+   + '.wb{position:fixed;inset:0;z-index:80;background:#0b1220;display:none;flex-direction:column}'
+   + '.wb.show{display:flex}'
+   + '.wb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;'
+   + 'background:#111c30;color:#dbeafe;font-weight:800;font-size:16px;border-bottom:1px solid rgba(255,255,255,.1)}'
+   + '.wb-close{background:rgba(255,255,255,.12);color:#dbeafe;border:1px solid rgba(255,255,255,.2);border-radius:10px;'
+   + 'padding:8px 14px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer}'
+   + '.wb-tools{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;background:#111c30}'
+   + '.wb-tools button{flex:0 0 auto;min-height:40px;padding:6px 10px;font-size:13px;border-radius:10px;border:1px solid rgba(255,255,255,.18);'
+   + 'background:rgba(255,255,255,.06);color:#dbeafe;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}'
+   + '.wb-tools button.on{background:#2563eb;border-color:#2563eb;color:#fff}'
+   + '.wb-sw{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.35)}'
+   + '.wb-sw.on{outline:3px solid #93c5fd;outline-offset:2px}'
+   + '.wb-cv{flex:1;display:block;width:100%;background:#fff;touch-action:none;cursor:crosshair}';
+  document.head.appendChild(st);
+
+  const fab = document.createElement('button');
+  fab.id = 'wbFab'; fab.className = 'wb-fab'; fab.type = 'button';
+  fab.title = 'لوحة الرسم'; fab.setAttribute('aria-label','لوحة الرسم');
+  fab.textContent = '✏️';
+  document.body.appendChild(fab);
+
+  let wb = null, cv = null, g = null, drawing = false, last = null;
+  let color = '#0b1220', width = 3, erase = false;
+
+  function build(){
+    wb = document.createElement('div'); wb.className = 'wb';
+    const head = document.createElement('div'); head.className = 'wb-head';
+    head.innerHTML = '<span>لوحة الرسم</span>';
+    const close = document.createElement('button'); close.className = 'wb-close'; close.textContent = 'إغلاق ✕';
+    head.appendChild(close);
+
+    const tools = document.createElement('div'); tools.className = 'wb-tools';
+    const bPen = document.createElement('button'); bPen.className = 'on'; bPen.textContent = 'قلم';
+    const bEr = document.createElement('button'); bEr.textContent = 'ممحاة';
+    const bClr = document.createElement('button'); bClr.textContent = 'مسح الكل';
+    const swatches = ['#0b1220','#1d4ed8','#dc2626','#059669'].map(function(c){
+      const b = document.createElement('button'); b.className = 'wb-sw'; b.style.background = c;
+      b.addEventListener('click', function(){
+        color = c; erase = false; bPen.classList.add('on'); bEr.classList.remove('on');
+        swatches.forEach(function(x){ x.classList.toggle('on', x === b); });
+      });
+      return b;
+    });
+    swatches[0].classList.add('on');
+    bPen.addEventListener('click', function(){ erase = false; bPen.classList.add('on'); bEr.classList.remove('on'); });
+    bEr.addEventListener('click', function(){ erase = true; bEr.classList.add('on'); bPen.classList.remove('on'); });
+    bClr.addEventListener('click', function(){ if(g && cv) g.clearRect(0,0,cv.width,cv.height); });
+    tools.append(bPen, bEr, bClr);
+    swatches.forEach(function(s){ tools.appendChild(s); });
+
+    cv = document.createElement('canvas'); cv.className = 'wb-cv';
+    wb.append(head, tools, cv);
+    document.body.appendChild(wb);
+    g = cv.getContext('2d');
+
+    function fit(){
+      const r = cv.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = Math.max(1, Math.round(r.width*dpr));
+      cv.height = Math.max(1, Math.round(r.height*dpr));
+      g.setTransform(dpr,0,0,dpr,0,0);
+      g.lineCap = 'round'; g.lineJoin = 'round';
+    }
+    wb._fit = fit;
+
+    function pos(e){
+      const r = cv.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+    cv.addEventListener('pointerdown', function(e){
+      drawing = true; last = pos(e);
+      try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+      g.strokeStyle = erase ? '#ffffff' : color; g.lineWidth = erase ? 22 : width;
+      g.beginPath(); g.moveTo(last.x, last.y); g.lineTo(last.x+0.1, last.y+0.1); g.stroke();
+      e.preventDefault();
+    });
+    cv.addEventListener('pointermove', function(e){
+      if(!drawing) return;
+      const p = pos(e);
+      g.strokeStyle = erase ? '#ffffff' : color; g.lineWidth = erase ? 22 : width;
+      g.beginPath(); g.moveTo(last.x, last.y); g.lineTo(p.x, p.y); g.stroke();
+      last = p; e.preventDefault();
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+      cv.addEventListener(ev, function(){ drawing = false; });
+    });
+
+    close.addEventListener('click', function(){ wb.classList.remove('show'); });
+    window.addEventListener('resize', function(){ if(wb.classList.contains('show')) fit(); });
+  }
+
+  fab.addEventListener('click', function(){
+    if(!wb) build();
+    wb.classList.add('show');
+    setTimeout(function(){ if(wb._fit) wb._fit(); }, 30);
+  });
 })();
 /* ============================================================
    محاكاة PhET الجاهزة (رخصة CC BY 4.0) — تُعرض بجانب شرح خطوة بخطوة
@@ -1519,6 +1868,7 @@ function renderQ(ci, qi, wrap){
   const c = COURSE[ci];
   const q = c.qs[qi];
   const qbox = wrap.querySelector('.qbox');
+  if(wrap._proofAnim && wrap._proofAnim.destroy){ wrap._proofAnim.destroy(); wrap._proofAnim = null; }
   qbox.innerHTML = '';
 
   const qt = el('div','qtext');
@@ -1542,6 +1892,15 @@ function renderQ(ci, qi, wrap){
     fb.innerHTML = (ok? '✔ إجابة صحيحة' : '✘ الإجابة الصحيحة: <span style="font-size:1.15em">'+ numWrap(q.type==='trous'? q.a : q.choices[q.a]) +'</span>')
       + '<span class="why">'+ numWrap(why||q.why) +'</span>';
     qbox.appendChild(fb);
+    if(window.buildRealAnim && c.sim){
+      const pf = el('div','proof');
+      pf.innerHTML = '<div class="proof-h">لماذا؟ شاهد التجربة</div>';
+      const ah = el('div');
+      pf.appendChild(ah);
+      qbox.appendChild(pf);
+      if(wrap._proofAnim && wrap._proofAnim.destroy) wrap._proofAnim.destroy();
+      wrap._proofAnim = window.buildRealAnim(ah, c.sim);
+    }
     qbox.appendChild(nextRow);
     // 3 ثوانٍ قبل السؤال التالي
     let s = 3; btnNext.disabled = true; btnNext.textContent = 'السؤال التالي ('+s+')';
