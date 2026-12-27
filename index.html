@@ -1063,7 +1063,12 @@ SIM.shadow = function(stage, ctrls){
   lampGroup.add(spot); S.add(spot.target);
 
   const rays = [];
-  for(let i=0;i<4;i++){ const bm = beam(new THREE.Vector3(), new THREE.Vector3(0,0,1), 0xffcf82, 0.011, { opacity: 0.45 }); rays.push(bm); S.add(bm); }
+  const rayA = [], rayB = [];
+  for(let i=0;i<4;i++){
+    const bm = beam(new THREE.Vector3(), new THREE.Vector3(0,0,1), 0xffcf82, 0.011, { opacity: 0.45 });
+    rays.push(bm); S.add(bm);
+    rayA.push(new THREE.Vector3()); rayB.push(new THREE.Vector3());
+  }
   const photons = [];
   for(let i=0;i<8;i++){
     const p = new THREE.Mesh(new THREE.SphereGeometry(0.034, 10, 8),
@@ -1095,13 +1100,15 @@ SIM.shadow = function(stage, ctrls){
     corners.forEach(function(c){ yMin = Math.min(yMin,c.y); yMax = Math.max(yMax,c.y); zMin = Math.min(zMin,c.z); zMax = Math.max(zMax,c.z); });
     shadowRect = { yMin: yMin, yMax: yMax };
     shadowLabel.position.set(screenX + 0.22, clamp((yMin+yMax)/2, 0.35, screenH + 0.1), (zMin+zMax)/2);
-    corners.forEach(function(c, i){ setBeam(rays[i], L, c); });
+    corners.forEach(function(c, i){
+      setBeam(rays[i], L, c);
+      rayA[i].copy(L);
+      rayB[i].copy(c);
+    });
     photons.forEach(function(p, i){
-      const ray = rays[i % 4];
-      const f = ((A._t || 0) * 0.5 + i / 8) % 1;
-      const from = ray.position.clone().addScaledVector(new THREE.Vector3(0,1,0), -ray.scale.y/2);
-      const to = ray.position.clone().addScaledVector(new THREE.Vector3(0,1,0), ray.scale.y/2);
-      p.position.lerpVectors(from, to, f);
+      const k = i % 4;
+      const f = ((A._t || 0) * 0.45 + i / 8) % 1;
+      p.position.lerpVectors(rayA[k], rayB[k], f);
     });
   }
 
