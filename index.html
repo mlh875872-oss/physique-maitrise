@@ -1105,7 +1105,9 @@ function simModeStyle(){
     + '.phetExplain{position:absolute;inset:0;display:none;flex-direction:column;gap:8px;overflow:auto;'
     + 'background:rgba(8,13,23,.94);color:#e8f0ff;padding:14px 16px;text-align:start}'
     + '.phetExplain.show{display:flex}'
-    + '.phetExplain h4{margin:0 0 2px;font-size:16px;color:#93c5fd}'
+    + '.phetExplain h4{margin:0;font-size:16px;color:#93c5fd}'
+    + '.phetExpHead{position:sticky;top:-14px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;'
+    + 'background:rgba(8,13,23,.98);padding:10px 0 6px;margin-top:-10px}'
     + '.phetExplain ul{margin:0;padding-inline-start:18px;display:grid;gap:7px}'
     + '.phetDiagram{background:#0d1421;border:1px solid rgba(255,255,255,.10);border-radius:10px;padding:6px}'
     + '.phetExplain li{font-size:15px;line-height:1.6}'
@@ -1152,14 +1154,18 @@ function simMode(stageEl, ctrlsEl, o){
       const h = el('h4', null, 'لماذا يحدث هذا؟');
       const ul = el('ul');
       info.forEach(function(t){ ul.appendChild(el('li', null, t)); });
-      const cl = el('button','close','فهمت، أغلق الشرح');
-      panel.appendChild(h);
+      const cl = el('button','close','إغلاق ✕');
+      const cl2 = el('button','close','فهمت، أغلق الشرح');
+      const hdr = el('div','phetExpHead');
+      hdr.append(h, cl);
+      panel.appendChild(hdr);
       const dg = PHET_DIAGRAM[o.sim];
       if(dg){ const dw = el('div','phetDiagram'); dw.innerHTML = dg; panel.appendChild(dw); }
-      panel.append(ul, cl);
+      panel.append(ul, cl2);
       body.appendChild(panel);
       eb.addEventListener('click', function(){ panel.classList.toggle('show'); });
       cl.addEventListener('click', function(){ panel.classList.remove('show'); });
+      cl2.addEventListener('click', function(){ panel.classList.remove('show'); });
     }
     pane.appendChild(credit);
     setTimeout(function(){
