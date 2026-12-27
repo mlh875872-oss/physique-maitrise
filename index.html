@@ -995,6 +995,107 @@ function planeHit(origin, dir, p0, normal){
   if(t <= 1e-4) return null;
   return origin.clone().addScaledVector(dir, t);
 }
+
+
+/* ============================================================
+   وضع المحاكاة: نسخة جاهزة من PhET (رخصة CC BY 4.0) أو نسختنا 3D
+   ============================================================ */
+const PHET_BASE = 'https://phet.colorado.edu/sims/html/';
+const PHET_SIMS = {
+  'bending-light': { ar: 'إنحناء مسار الضوء', page: 'bending-light' },
+  'geometric-optics': { ar: 'هندسة البصريات', page: 'geometric-optics' },
+  'forces-and-motion-basics': { ar: 'القوى والحركة', page: 'forces-and-motion-basics' },
+  'build-an-atom': { ar: 'بناء الذرة', page: 'build-an-atom' }
+};
+
+function simModeStyle(){
+  if(document.getElementById('simModeCss')) return;
+  const st = document.createElement('style');
+  st.id = 'simModeCss';
+  st.textContent = ''
+    + '.simswitch{display:flex;gap:8px;padding:10px;background:#0b1220;border-bottom:1px solid rgba(255,255,255,.10)}'
+    + '.simswitch button{flex:1 1 0;min-width:0;background:rgba(255,255,255,.06);color:#c7d6ef;border:1px solid rgba(255,255,255,.14);'
+    + 'border-radius:10px;padding:9px 6px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;'
+    + 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.simswitch button.on{background:#2563eb;border-color:#2563eb;color:#fff}'
+    + '.phetPane{position:relative;display:none;flex-direction:column;background:#0b1220;z-index:5}'
+    + '.phetPane.show{display:flex}'
+    + '.phetPane .phetBody{position:relative;background:#fff;height:clamp(300px,60vh,540px)}'
+    + '.phetPane iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}'
+    + '.phetCredit{flex:0 0 auto;font-size:11px;line-height:1.45;color:#334155;background:#eef2fb;padding:5px 8px;text-align:center;direction:rtl}'
+    + '.phetCredit a{color:#1d4ed8;font-weight:700}'
+    + '.phetFallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;'
+    + 'padding:24px;color:#dbeafe;font-size:16px;line-height:1.7;background:#0b1220}';
+  document.head.appendChild(st);
+}
+
+/* ينشئ مفتاح التبديل ويُعيد كائناً للتحكم في الوضع */
+function simMode(stageEl, ctrlsEl, o){
+  o = o || {};
+  simModeStyle();
+  const sim = PHET_SIMS[o.sim] || null;
+  const st = { mode: (o.def === '3d' || !sim) ? '3d' : 'phet' };
+  let api = null, frame = null, loaded = false, fellBack = false;
+
+  const bar = el('div','simswitch');
+  const bP = el('button', null, 'محاكاة جاهزة (PhET)');
+  const b3 = el('button', null, 'محاكاتنا ثلاثية الأبعاد');
+  bar.append(bP, b3);
+  stageEl.insertBefore(bar, stageEl.firstChild);
+
+  const pane = el('div','phetPane');
+  stageEl.appendChild(pane);
+
+  function buildFrame(){
+    if(frame) return;
+    const body = el('div','phetBody');
+    frame = document.createElement('iframe');
+    frame.setAttribute('allowfullscreen','');
+    frame.setAttribute('title', 'محاكاة تفاعلية: ' + sim.ar);
+    frame.src = PHET_BASE + sim.page + '/latest/' + sim.page + '_ar.html';
+    frame.addEventListener('load', function(){ loaded = true; });
+    body.appendChild(frame);
+    pane.appendChild(body);
+    const credit = el('div','phetCredit');
+    credit.innerHTML = '<b>PhET</b> — جامعة كولورادو بولدر · CC BY 4.0 · '
+      + '<a href="https://phet.colorado.edu/ar/simulations/' + sim.page + '" target="_blank" rel="noopener">صفحة كاملة</a>';
+    pane.appendChild(credit);
+    setTimeout(function(){
+      if(loaded || fellBack || st.mode !== 'phet') return;
+      fellBack = true;
+      const fb = el('div','phetFallback',
+        'تعذّر تحميل المحاكاة الجاهزة (لا يوجد اتصال؟).<br>رجعنا تلقائياً إلى النسخة ثلاثية الأبعاد.');
+      body.appendChild(fb);
+      setTimeout(function(){ set('3d'); }, 2200);
+    }, 9000);
+  }
+
+  function paint(){
+    bP.classList.toggle('on', st.mode === 'phet');
+    b3.classList.toggle('on', st.mode === '3d');
+    pane.classList.toggle('show', st.mode === 'phet');
+    if(ctrlsEl) ctrlsEl.style.display = (st.mode === 'phet') ? 'none' : '';
+    (o.hide || []).forEach(function(h){ if(h) h.style.display = (st.mode === 'phet') ? 'none' : ''; });
+    stageEl.querySelectorAll('.hint').forEach(function(h){ h.style.display = (st.mode === 'phet') ? 'none' : ''; });
+    const host3d = stageEl.querySelector('.stage3d');
+    if(host3d) host3d.style.display = (st.mode === 'phet') ? 'none' : '';
+    if(st.mode === 'phet'){
+      buildFrame();
+      if(api && api.pause) { try{ api.pause(); }catch(e){} }
+    } else if(api && api.resume){ try{ api.resume(); }catch(e){} }
+  }
+  function set(m){ st.mode = (m === 'phet' && sim) ? 'phet' : '3d'; paint(); }
+  bP.addEventListener('click', function(){ set('phet'); });
+  b3.addEventListener('click', function(){ set('3d'); });
+  paint();
+
+  return {
+    get mode(){ return st.mode; },
+    set: set,
+    attach: function(a){ api = a; paint(); if(st.mode === 'phet' && a && a.pause){ try{ a.pause(); }catch(e){} } },
+    destroy: function(){ pane.remove(); bar.remove(); }
+  };
+}
 /* ============================================================
    1) الظل — الضوء يسير في خطوط مستقيمة (مشهد ثلاثي الأبعاد)
    ============================================================ */
@@ -1161,6 +1262,7 @@ SIM.shadow = function(stage, ctrls){
    2) المرآة — قانون الانعكاس (ليزر حقيقي + انعكاس حقيقي)
    ============================================================ */
 SIM.mirror = function(stage, ctrls){
+  const MODE = simMode(stage, ctrls, { sim: 'geometric-optics' });
   const s = { i: 45, on: true };
   const mirrorX = 2.4, hitY = 1.65, hitZ = 0.55;
   const A = mount3D(stage, { wide: 1.6, narrow: 1.02 }, {
@@ -1168,7 +1270,8 @@ SIM.mirror = function(stage, ctrls){
     orbit: { theta: -1.20, phi: 1.12, r: 9.8, minR: 4.5, maxR: 22, autoRotate: false }
   });
   stageHint(stage, 'اسحب لتدوير المشهد • كبّر بإصبعين');
-  if(!A.ready) return { destroy(){} };
+  if(!A.ready) return { destroy(){ MODE.destroy(); } };
+  MODE.attach(A);
   const S = A.scene;
 
   room3(S, { w: 20, d: 16, floor: 0x151b26 });
@@ -1306,7 +1409,7 @@ SIM.mirror = function(stage, ctrls){
     }
   });
   rebuild();
-  return { destroy(){ A.destroy(); } };
+  return { destroy(){ MODE.destroy(); A.destroy(); } };
 };
 
 /* ============================================================
@@ -1316,13 +1419,15 @@ SIM.mirror = function(stage, ctrls){
    3) الانكسار — بلوك مستطيل (هواء ← وسط) ونصف دائرة (انعكاس كلي)
    ============================================================ */
 SIM.refraction = function(stage, ctrls){
+  const MODE = simMode(stage, ctrls, { sim: 'bending-light' });
   const s = { i: 40, n: 1.33, name: 'الماء', mode: 0, on: true };
   const A = mount3D(stage, { wide: 1.6, narrow: 1.02 }, {
     target: new THREE.Vector3(0, 1.45, 0),
     orbit: { theta: -1.0, phi: 1.10, r: 10.5, minR: 4.5, maxR: 22, autoRotate: false }
   });
   stageHint(stage, 'اسحب لتدوير المشهد • كبّر بإصبعين');
-  if(!A.ready) return { destroy(){} };
+  if(!A.ready) return { destroy(){ MODE.destroy(); } };
+  MODE.attach(A);
   const S = A.scene;
 
   room3(S, { w: 20, d: 16, floor: 0x151b26 });
@@ -1514,19 +1619,21 @@ SIM.refraction = function(stage, ctrls){
     { label: 'سرعة الضوء في الوسط', value: '225 000 كم/ثا', tone: 'good' }
   ]);
   rebuild();
-  return { destroy(){ A.destroy(); } };
+  return { destroy(){ MODE.destroy(); A.destroy(); } };
 };
 /* ============================================================
    4) المنشور — تحلل الضوء الأبيض (حساب حقيقي لكل لون)
    ============================================================ */
 SIM.prism = function(stage, ctrls){
+  const MODE = simMode(stage, ctrls, { sim: 'bending-light' });
   const s = { pos: 20, laser: false, on: true };
   const A = mount3D(stage, { wide: 1.9, narrow: 1.12 }, {
     target: new THREE.Vector3(1.0, 1.7, 0),
     orbit: { theta: -1.05, phi: 1.10, r: 11.5, minR: 5, maxR: 26, autoRotate: false }
   });
   stageHint(stage, 'اسحب لتدوير المشهد • كبّر بإصبعين');
-  if(!A.ready) return { destroy(){} };
+  if(!A.ready) return { destroy(){ MODE.destroy(); } };
+  MODE.attach(A);
   const S = A.scene;
 
   room3(S, { w: 22, d: 16, floor: 0x151b26 });
@@ -1656,7 +1763,7 @@ SIM.prism = function(stage, ctrls){
     { label: 'الأقل انحرافًا', value: 'الأحمر' }
   ]);
   rebuild();
-  return { destroy(){ A.destroy(); } };
+  return { destroy(){ MODE.destroy(); A.destroy(); } };
 };
 
 /* ============================================================
@@ -1681,13 +1788,15 @@ function lensGeometry(a, t, convex){
 }
 
 SIM.lens = function(stage, ctrls){
+  const MODE = simMode(stage, ctrls, { sim: 'geometric-optics' });
   const s = { do: 40, f: 20, conv: true, on: true };
   const A = mount3D(stage, { wide: 1.9, narrow: 1.1 }, {
     target: new THREE.Vector3(0, 1.15, 0),
     orbit: { theta: -1.15, phi: 1.12, r: 8.4, minR: 4, maxR: 24, autoRotate: false }
   });
   stageHint(stage, 'اسحب لتدوير المشهد • كبّر بإصبعين');
-  if(!A.ready) return { destroy(){} };
+  if(!A.ready) return { destroy(){ MODE.destroy(); } };
+  MODE.attach(A);
   const S = A.scene;
 
   room3(S, { w: 22, d: 16, floor: 0x151b26 });
@@ -1827,7 +1936,7 @@ SIM.lens = function(stage, ctrls){
     { label: 'قوة العدسة P = 1/f', value: '5 δ', tone: 'good' }
   ]);
   rebuild();
-  return { destroy(){ A.destroy(); } };
+  return { destroy(){ MODE.destroy(); A.destroy(); } };
 };
 
 /* ============================================================
@@ -2366,7 +2475,9 @@ SIM.force = function(stage, ctrls){
   })(stagePanes[2], ctrlPanes[2]);
 
   stage.insertBefore(bar, stage.firstChild);
-  return { destroy(){ apps.forEach(function(a){ if(a && a.destroy) a.destroy(); }); } };
+  const MODE = simMode(stage, ctrls, { sim: 'forces-and-motion-basics', hide: [bar] });
+  apps.forEach(function(a){ if(a) MODE.attach(a); });
+  return { destroy(){ MODE.destroy(); apps.forEach(function(a){ if(a && a.destroy) a.destroy(); }); } };
 };
 
 /* ============================================================
@@ -2393,13 +2504,15 @@ const CLS_PROPS = {
 };
 
 SIM.atom = function(stage, ctrls){
+  const MODE = simMode(stage, ctrls, { sim: 'build-an-atom' });
   const s = { i: 1 };
   const A = mount3D(stage, { wide: 1.65, narrow: 1.05 }, {
     target: new THREE.Vector3(0, 1.5, 0),
     orbit: { theta: -0.6, phi: 1.10, r: 7.6, minR: 3.2, maxR: 20, autoRotate: false }
   });
   stageHint(stage, 'اسحب لتدوير الذرة • كبّر بإصبعين');
-  if(!A.ready) return { destroy(){} };
+  if(!A.ready) return { destroy(){ MODE.destroy(); } };
+  MODE.attach(A);
   const S = A.scene;
   S.background = new THREE.Color(0x05080f);
   hemi(S, 0.6);
@@ -2526,7 +2639,7 @@ SIM.atom = function(stage, ctrls){
     { label: 'التصنيف', value: 'فلز', tone: 'amber' }
   ]);
   build();
-  return { destroy(){ A.destroy(); } };
+  return { destroy(){ MODE.destroy(); A.destroy(); } };
 };
 
 /* ============================================================
