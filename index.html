@@ -1094,6 +1094,13 @@ const PHET_INFO = {
     'الذرة متعادلة كهربائياً عندما يتساوى عدد الإلكترونات مع البروتونات.'
   ]
 };
+PHET_SIMS['color-vision'] = { ar: 'رؤية الألوان', page: 'color-vision' };
+PHET_INFO['color-vision'] = [
+  'الضوء يخرج من المصباح ويسير في خطوط مستقيمة حتى يصل إلى الحاجز.',
+  'كل مصباح يعطي لونه فقط: الأحمر ضوء أحمر، والأخضر ضوء أخضر، والأزرق ضوء أزرق.',
+  'إذا أضأنا بمصباحين معًا اختلطت الألوان على الحاجز: أحمر + أخضر = أصفر.',
+  'الحاجز لا يضيء إلا حيث يصل إليه الضوء، وما وراءه يبقى مظلمًا.'
+];
 const PHET_DIAGRAM = {
   'geometric-optics': ''
     + '<svg viewBox="0 0 600 240" width="100%" height="auto" style="max-width:560px;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">'
@@ -1650,12 +1657,12 @@ function bindStep(ids, phetKey){
     return mountStep(stage, ids, phetKey || null);
   };
 }
-SIM.shadow     = bindStep([0], null);
+SIM.shadow     = bindStep([0], 'color-vision');
 SIM.mirror     = bindStep([1], 'geometric-optics');
 SIM.refraction = bindStep([2,3], 'bending-light');
 SIM.prism      = bindStep([4], 'bending-light');
 SIM.lens       = bindStep([5,6], 'geometric-optics');
-SIM.eye        = bindStep([7], null);
+SIM.eye        = bindStep([7], 'geometric-optics');
 SIM.force      = bindStep([8,9], 'forces-and-motion-basics');
 SIM.atom       = bindStep([10], 'build-an-atom');
 /* ============================================================
