@@ -2073,8 +2073,8 @@ SIM.lens = function(stage, ctrls){
 SIM.eye = function(stage, ctrls){
   const s = { defect: 1, dist: 70, glasses: false, on: true };
   const A = mount3D(stage, { wide: 1.7, narrow: 1.05 }, {
-    target: new THREE.Vector3(-1.5, 1.45, 0),
-    orbit: { theta: -1.25, phi: 1.10, r: 8.0, minR: 3.5, maxR: 22, autoRotate: false }
+    target: new THREE.Vector3(-3.0, 1.35, 0),
+    orbit: { theta: -1.25, phi: 1.10, r: 11.5, minR: 4.0, maxR: 26, autoRotate: false }
   });
   stageHint(stage, 'اسحب لتدوير المشهد • كبّر بإصبعين');
   if(!A.ready) return { destroy(){} };
@@ -2116,6 +2116,9 @@ SIM.eye = function(stage, ctrls){
   const pupLab = label3D('البؤبؤ', { size: 0.22, color: '#93c5fd' });
   pupLab.position.set(-R*1.15, EY + 0.45, 0); S.add(pupLab);
 
+  const objStand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1, 8),
+    new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5, metalness: 0.6 }));
+  S.add(objStand);
   const objGroup = new THREE.Group(); S.add(objGroup);
   const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.75, 10),
     new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 0.7 }));
@@ -2151,7 +2154,7 @@ SIM.eye = function(stage, ctrls){
 
   let upd = function(){};
   function rebuild(){
-    const dScene = 2.6 + (s.dist/100) * 5.6;
+    const dScene = 2.6 + (s.dist/100) * 5.0;
     const dr = 4 + (s.dist/100) * 56;            // المسافة الحقيقية بوحدات نصف قطر العين
     const needed = 1/(1/dr + 1/0.93);            // بعد بؤري يضع الصورة على الشبكية
     let f;
@@ -2163,8 +2166,15 @@ SIM.eye = function(stage, ctrls){
     const mag = -di/dr;
     const hObj = 0.9;
     const yTip = EY + hObj;
-    objGroup.position.set(-dScene, EY - hObj, 0);
+    // السهم: قاعدته عند EY-hObj ورأسه عند yTip بالضبط، فتنطلق الأشعة من رأسه
+    const arrowH = 1.01;                       // ارتفاع السهم في إحداثياته المحلية
+    const baseY = EY - hObj;
+    objGroup.position.set(-dScene, baseY, 0);
+    objGroup.scale.setScalar((2*hObj) / arrowH);
     objGroup.visible = s.on;
+    objStand.position.set(-dScene, baseY/2, 0);
+    objStand.scale.set(1, Math.max(0.001, baseY), 1);
+    objStand.visible = s.on;
     const pupilX = -R*0.88, ap = 0.115;
     const imgP = new THREE.Vector3(di*R, EY + hObj*mag, 0);
     const xRet = Rret;
@@ -2194,7 +2204,7 @@ SIM.eye = function(stage, ctrls){
     imgMark.material.color.setHex(onRet ? 0x4ade80 : 0xfff1a8);
     setLabelText(imgLab, onRet ? 'الصورة على الشبكية' : (di*R < Rret ? 'الصورة أمام الشبكية' : 'الصورة خلف الشبكية'),
       { size: 0.24, color: onRet ? '#86efac' : '#fca5a5' });
-    blurLab.position.set(xRet + 0.35, EY - 1.75, 0);
+    blurLab.position.set(xRet + 1.15, EY - 2.05, 0);
     blurLab.visible = s.on && !onRet;
     setLabelText(blurLab, 'بقعة ضبابية على الشبكية', { size: 0.22, color: '#fca5a5' });
     dots.forEach(function(d){ d.material.opacity = onRet ? 0.95 : 0.75; });
