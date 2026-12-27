@@ -867,6 +867,9 @@ function bg(ctx,W,H,c1,c2){
 (function(){
   const DEFAULT_CMP = 'الرسم يوضّح المبدأ خطوة خطوة. الصورة تُظهر الشيء الحقيقي كما تراه في المخبر أو في الحياة اليومية: نفس الظاهرة، لكن بأشياء حقيقية.';
   const C = 'https://commons.wikimedia.org/wiki/';
+  /* La preuve animée n'est gardée que là où elle montre autre chose que
+     l'animation principale du chapitre (le reste ferait doublon). */
+  const PROOF_ANIM = { atom: true };
   window.REAL_PHOTOS = {
     shadow: { items: [
       { src:'images/real/shadow.jpg', cap:'ظلّ رجل يعزف على آلة موسيقية، مرسوم على حائط من الآجر: الضوء لا يمرّ من الجسم، فيبقى خلفه مظلمًا.',
@@ -930,7 +933,8 @@ function bg(ctx,W,H,c1,c2){
     if(!d || !host) return;
     style();
     const box = document.createElement('div'); box.className='realbox';
-    let h = '<div class="realbox-h"><b>الشيء الحقيقي</b><span class="tg">صورة · تجربة متحركة</span></div><div class="realgrid">';
+    const tag = PROOF_ANIM[key] ? 'صورة · تجربة متحركة' : 'صورة فوتوغرافية';
+    let h = '<div class="realbox-h"><b>الشيء الحقيقي</b><span class="tg">'+tag+'</span></div><div class="realgrid">';
     d.items.forEach(function(it){
       h += '<figure class="realitem"><img src="'+it.src+'" alt="" loading="lazy"><figcaption>'+it.cap+'</figcaption></figure>';
     });
@@ -941,9 +945,11 @@ function bg(ctx,W,H,c1,c2){
       return '<a href="'+it.page+'" target="_blank" rel="noopener">'+it.credit+'</a>';
     }).join(' · ') + ' — ويكيميديا كومنز</p>';
     box.innerHTML = h;
-    const animHost = document.createElement('div');
-    box.insertBefore(animHost, box.children[1] || null);
-    if(window.buildRealAnim) window.buildRealAnim(animHost, key);
+    if(PROOF_ANIM[key] && window.buildRealAnim){
+      const animHost = document.createElement('div');
+      box.insertBefore(animHost, box.children[1] || null);
+      window.buildRealAnim(animHost, key);
+    }
     host.appendChild(box);
   };
 })();
